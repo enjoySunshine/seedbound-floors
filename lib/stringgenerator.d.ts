@@ -1,3 +1,4 @@
+import type { RNG } from "./rng.js";
 interface Options {
     /** Use word mode? */
     words: boolean;
@@ -25,7 +26,8 @@ export default class StringGenerator {
     _data: {
         [key: string]: Events;
     };
-    constructor(options: Partial<Options>);
+    _rng: RNG;
+    constructor(options: Partial<Options>, rng?: RNG);
     /**
      * Remove all learning data
      */

@@ -2,7 +2,7 @@
  * This code is an implementation of Alea algorithm; (C) 2010 Johannes Baagøe.
  * Alea is licensed according to the http://en.wikipedia.org/wiki/MIT_License.
  */
-declare class RNG {
+export declare class RNG {
     _seed: number;
     _s0: number;
     _s1: number;
@@ -64,4 +64,11 @@ declare class RNG {
     clone(): RNG;
 }
 declare const _default: RNG;
+/**
+ * Global RNG singleton. Legacy code that does not supply its own random source
+ * keeps using this one (e.g. ROT.RNG.setSeed(...)); its output sequence is
+ * unchanged. New code that needs an independent random source should obtain one
+ * with ROT.RNG.clone() (or by importing the RNG class above), seed it and pass
+ * it explicitly to the generator/noise/string/color APIs.
+ */
 export default _default;

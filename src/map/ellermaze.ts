@@ -1,5 +1,6 @@
 import Map, { CreateCallback } from "./map.js";
-import RNG from "../rng.js";
+import type { RNG } from "../rng.js";
+import RNGGlobal from "../rng.js";
 
 type List = number[];
 
@@ -28,6 +29,10 @@ function removeFromList(i: number, L: List, R: List) {
  * See http://homepages.cwi.nl/~tromp/maze.html for explanation
  */
 export default class EllerMaze extends Map {
+	constructor(width: number, height: number, rng: RNG = RNGGlobal) {
+		super(width, height, rng);
+	}
+
 	create(callback: CreateCallback) {
 		let map = this._fillMap(1);
 		let w = Math.ceil((this._width-2)/2);
@@ -53,13 +58,13 @@ export default class EllerMaze extends Map {
 				map[x][y] = 0;
 				
 				/* right connection */
-				if (i != L[i+1] && RNG.getUniform() > rand) {
+				if (i != L[i+1] && this._rng.getUniform() > rand) {
 					addToList(i, L, R);
 					map[x+1][y] = 0;
 				}
 				
 				/* bottom connection */
-				if (i != L[i] && RNG.getUniform() > rand) {
+				if (i != L[i] && this._rng.getUniform() > rand) {
 					/* remove connection */
 					removeFromList(i, L, R);
 				} else {
@@ -77,7 +82,7 @@ export default class EllerMaze extends Map {
 			map[x][y] = 0;
 			
 			/* right connection */
-			if (i != L[i+1] && (i == L[i] || RNG.getUniform() > rand)) {
+			if (i != L[i+1] && (i == L[i] || this._rng.getUniform() > rand)) {
 				/* dig right also if the cell is separated, so it gets connected to the rest of maze */
 				addToList(i, L, R);
 				map[x+1][y] = 0;

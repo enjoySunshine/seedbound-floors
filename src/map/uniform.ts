@@ -1,7 +1,8 @@
 import { CreateCallback } from "./map.js";
 import Dungeon from "./dungeon.js";
 import { Room, Corridor } from "./features.js";
-import RNG from "../rng.js";
+import type { RNG } from "../rng.js";
+import RNGGlobal from "../rng.js";
 
 interface Options {
 	roomWidth: [number, number], /* room minimum and maximum width */
@@ -25,8 +26,8 @@ export default class Uniform extends Dungeon {
 	_map: number[][];
 	_dug: number;
 
-	constructor(width:number, height: number, options: Partial<Options>) {
-		super(width, height);
+	constructor(width:number, height: number, options: Partial<Options>, rng: RNG = RNGGlobal) {
+		super(width, height, rng);
 
 		this._options = {
 			roomWidth: [3, 9], /* room minimum and maximum width */
@@ -103,7 +104,7 @@ export default class Uniform extends Dungeon {
 		while (count < this._roomAttempts) {
 			count++;
 			
-			let room = Room.createRandom(this._width, this._height, this._options);
+			let room = Room.createRandom(this._width, this._height, this._options, this._rng);
 			if (!room.isValid(this._isWallCallback, this._canBeDugCallback)) { continue; }
 			
 			room.create(this._digCallback);
@@ -133,13 +134,13 @@ export default class Uniform extends Dungeon {
 				room.create(this._digCallback); 
 			}
 
-			this._unconnected = RNG.shuffle(this._rooms.slice());
+			this._unconnected = this._rng.shuffle(this._rooms.slice());
 			this._connected = [];
 			if (this._unconnected.length) { this._connected.push(this._unconnected.pop() as Room); } /* first one is always connected */
-			
+
 			while (1) {
 				/* 1. pick random connected room */
-				let connected = RNG.getItem(this._connected);
+				let connected = this._rng.getItem(this._connected);
 				if (!connected) { break; }
 				
 				/* 2. find closest unconnected */
@@ -330,7 +331,7 @@ export default class Uniform extends Dungeon {
 		for (let i=avail.length-1; i>=0; i--) {
 			if (!avail[i]) { avail.splice(i, 1); }
 		}
-		return (avail.length ? RNG.getItem(avail) : null);
+		return (avail.length ? this._rng.getItem(avail) : null);
 	}
 
 	/**

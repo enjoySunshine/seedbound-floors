@@ -1,6 +1,7 @@
 import Map, { CreateCallback } from "./map.js";
 import { DIRS } from "../constants.js";
-import RNG from "../rng.js";
+import type { RNG } from "../rng.js";
+import RNGGlobal from "../rng.js";
 
 interface Options {
 	born: number[];
@@ -28,8 +29,8 @@ export default class Cellular extends Map {
 	_dirs: number[][];
 	_map: number[][];
 
-	constructor(width: number, height: number, options: Partial<Options> = {}) {
-		super(width, height);
+	constructor(width: number, height: number, options: Partial<Options> = {}, rng: RNG = RNGGlobal) {
+		super(width, height, rng);
 		this._options = {
 			born: [5, 6, 7, 8],
 			survive: [4, 5, 6, 7, 8],
@@ -48,7 +49,7 @@ export default class Cellular extends Map {
 	randomize(probability: number) {
 		for (let i=0;i<this._width;i++) {
 			for (let j=0;j<this._height;j++) {
-				this._map[i][j] = (RNG.getUniform() < probability ? 1 : 0);
+				this._map[i][j] = (this._rng.getUniform() < probability ? 1 : 0);
 			}
 		}
 		return this;
@@ -151,7 +152,7 @@ export default class Cellular extends Map {
 				}
 			}
 		}
-		let start = allFreeSpace[RNG.getUniformInt(0, allFreeSpace.length - 1)];
+		let start = allFreeSpace[this._rng.getUniformInt(0, allFreeSpace.length - 1)];
 
 		let key = this._pointKey(start);
 		let connected: PointMap = {};
@@ -199,11 +200,11 @@ export default class Cellular extends Map {
 		for (let i = 0; i < 5; i++) {
 			if (connectedKeys.length < notConnectedKeys.length) {
 				let keys = connectedKeys;
-				to = connected[keys[RNG.getUniformInt(0, keys.length - 1)]];
+				to = connected[keys[this._rng.getUniformInt(0, keys.length - 1)]];
 				from = this._getClosest(to, notConnected);
 			} else {
 				let keys = notConnectedKeys;
-				from = notConnected[keys[RNG.getUniformInt(0, keys.length - 1)]];
+				from = notConnected[keys[this._rng.getUniformInt(0, keys.length - 1)]];
 				to = this._getClosest(from, connected);
 			}
 			d = (from[0] - to[0]) * (from[0] - to[0]) + (from[1] - to[1]) * (from[1] - to[1]);

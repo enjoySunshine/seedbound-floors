@@ -1,5 +1,6 @@
 import Map, { CreateCallback } from "./map.js";
-import RNG from "../rng.js";
+import type { RNG } from "../rng.js";
+import RNGGlobal from "../rng.js";
 import { DIRS } from "../constants.js";
 
 type Point = [number, number];
@@ -39,8 +40,8 @@ export default class Rogue extends Map {
 	private rooms: Room[][] = [];
 	private connectedCells: Point[] = [];
 
-	constructor(width: number, height: number, options: Partial<Options>) {
-		super(width, height);
+	constructor(width: number, height: number, options: Partial<Options>, rng: RNG = RNGGlobal) {
+		super(width, height, rng);
 
 		options = Object.assign({
 			cellWidth: 3,  // NOTE to self, these could probably work the same as the roomWidth/room Height values
@@ -104,8 +105,8 @@ export default class Rogue extends Map {
 
 	_connectRooms() {
 		//pick random starting grid
-		let cgx = RNG.getUniformInt(0, this._options.cellWidth-1);
-		let cgy = RNG.getUniformInt(0, this._options.cellHeight-1);
+		let cgx = this._rng.getUniformInt(0, this._options.cellWidth-1);
+		let cgy = this._rng.getUniformInt(0, this._options.cellHeight-1);
 
 		let idx;
 		let ncgx;
@@ -121,7 +122,7 @@ export default class Rogue extends Map {
 
 			//dirToCheck = [0, 1, 2, 3, 4, 5, 6, 7];
 			dirToCheck = [0, 2, 4, 6];
-			dirToCheck = RNG.shuffle(dirToCheck);
+			dirToCheck = this._rng.shuffle(dirToCheck);
 
 			do {
 				found = false;
@@ -165,7 +166,7 @@ export default class Rogue extends Map {
 		let cw = this._options.cellWidth;
 		let ch = this._options.cellHeight;
 
-		this.connectedCells = RNG.shuffle(this.connectedCells);
+		this.connectedCells = this._rng.shuffle(this.connectedCells);
 		let room;
 		let otherRoom!:Room;
 		let validRoom;
@@ -177,7 +178,7 @@ export default class Rogue extends Map {
 
 				if (room["connections"].length == 0) {
 					let directions = [0, 2, 4, 6];
-					directions = RNG.shuffle(directions);
+					directions = this._rng.shuffle(directions);
 					validRoom = false;
 
 					do {
@@ -244,8 +245,8 @@ export default class Rogue extends Map {
 				if (sx == 0) { sx = 1; }
 				if (sy == 0) { sy = 1; }
 
-				roomw = RNG.getUniformInt(roomWidth[0], roomWidth[1]);
-				roomh = RNG.getUniformInt(roomHeight[0], roomHeight[1]);
+				roomw = this._rng.getUniformInt(roomWidth[0], roomWidth[1]);
+				roomh = this._rng.getUniformInt(roomHeight[0], roomHeight[1]);
 
 				if (j > 0) {
 					otherRoom = this.rooms[i][j-1];
@@ -261,8 +262,8 @@ export default class Rogue extends Map {
 					}
 				}
 
-				let sxOffset = Math.round(RNG.getUniformInt(0, cwp-roomw)/2);
-				let syOffset = Math.round(RNG.getUniformInt(0, chp-roomh)/2);
+				let sxOffset = Math.round(this._rng.getUniformInt(0, cwp-roomw)/2);
+				let syOffset = Math.round(this._rng.getUniformInt(0, chp-roomh)/2);
 
 				while (sx + sxOffset + roomw >= w) {
 					if(sxOffset) {
@@ -303,7 +304,7 @@ export default class Rogue extends Map {
 		let door;
 
 		if (aDirection == 1 || aDirection == 3) {
-			rx = RNG.getUniformInt(aRoom["x"] + 1, aRoom["x"] + aRoom["width"] - 2);
+			rx = this._rng.getUniformInt(aRoom["x"] + 1, aRoom["x"] + aRoom["width"] - 2);
 			if (aDirection == 1) {
 				ry = aRoom["y"] - 2;
 				door = ry + 1;
@@ -315,7 +316,7 @@ export default class Rogue extends Map {
 			this.map[rx][door] = 0; // i'm not setting a specific 'door' tile value right now, just empty space.
 
 		} else {
-			ry = RNG.getUniformInt(aRoom["y"] + 1, aRoom["y"] + aRoom["height"] - 2);
+			ry = this._rng.getUniformInt(aRoom["y"] + 1, aRoom["y"] + aRoom["height"] - 2);
 			if(aDirection == 2) {
 				rx = aRoom["x"] + aRoom["width"] + 1;
 				door = rx - 1;
@@ -347,7 +348,7 @@ export default class Rogue extends Map {
 		let xAbs = Math.abs(xOffset);
 		let yAbs = Math.abs(yOffset);
 
-		let percent = RNG.getUniform(); // used to split the move at different places along the long axis
+		let percent = this._rng.getUniform(); // used to split the move at different places along the long axis
 		let firstHalf = percent;
 		let secondHalf = 1 - percent;
 

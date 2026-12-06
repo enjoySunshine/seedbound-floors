@@ -1,4 +1,5 @@
 import Map, { CreateCallback } from "./map.js";
+import type { RNG } from "../rng.js";
 interface Options {
     born: number[];
     survive: number[];
@@ -25,7 +26,7 @@ export default class Cellular extends Map {
     _options: Options;
     _dirs: number[][];
     _map: number[][];
-    constructor(width: number, height: number, options?: Partial<Options>);
+    constructor(width: number, height: number, options?: Partial<Options>, rng?: RNG);
     /**
      * Fill the map with random values
      * @param {float} probability Probability for a cell to become alive; 0 = all empty, 1 = all full

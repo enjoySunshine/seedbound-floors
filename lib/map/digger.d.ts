@@ -1,5 +1,6 @@
 import { CreateCallback } from "./map.js";
 import Dungeon from "./dungeon.js";
+import type { RNG } from "../rng.js";
 interface Options {
     roomWidth: [number, number];
     roomHeight: [number, number];
@@ -23,7 +24,7 @@ export default class Digger extends Dungeon {
     _features: {
         [key: string]: number;
     };
-    constructor(width: number, height: number, options?: Partial<Options>);
+    constructor(width: number, height: number, options?: Partial<Options>, rng?: RNG);
     create(callback?: CreateCallback): this;
     _digCallback(x: number, y: number, value: number): void;
     _isWallCallback(x: number, y: number): boolean;

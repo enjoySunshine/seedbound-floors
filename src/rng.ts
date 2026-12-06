@@ -5,7 +5,7 @@
 
 const FRAC = 2.3283064365386963e-10; /* 2^-32 */
 
-class RNG {
+export class RNG {
 	_seed = 0;
 	_s0 = 0;
 	_s1 = 0;
@@ -150,4 +150,11 @@ class RNG {
 	}
 }
 
+/**
+ * Global RNG singleton. Legacy code that does not supply its own random source
+ * keeps using this one (e.g. ROT.RNG.setSeed(...)); its output sequence is
+ * unchanged. New code that needs an independent random source should obtain one
+ * with ROT.RNG.clone() (or by importing the RNG class above), seed it and pass
+ * it explicitly to the generator/noise/string/color APIs.
+ */
 export default new RNG().setSeed(Date.now());

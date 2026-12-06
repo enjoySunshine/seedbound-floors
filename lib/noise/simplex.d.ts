@@ -1,4 +1,5 @@
 import Noise from "./noise.js";
+import type { RNG } from "../rng.js";
 /**
  * A simple 2d implementation of simplex noise by Ondrej Zara
  *
@@ -13,7 +14,8 @@ export default class Simplex extends Noise {
     _perms: number[];
     /**
      * @param gradients Random gradients
+     * @param rng Random source for the permutation table; defaults to the global ROT.RNG
      */
-    constructor(gradients?: number);
+    constructor(gradients?: number, rng?: RNG);
     get(xin: number, yin: number): number;
 }

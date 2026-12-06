@@ -1,4 +1,5 @@
 import Map, { CreateCallback } from "./map.js";
+import type { RNG } from "../rng.js";
 declare type Point = [number, number];
 export interface Options {
     /** Number of cells to create on the horizontal (number of rooms horizontally) */
@@ -28,7 +29,7 @@ export default class Rogue extends Map {
     private map;
     private rooms;
     private connectedCells;
-    constructor(width: number, height: number, options: Partial<Options>);
+    constructor(width: number, height: number, options: Partial<Options>, rng?: RNG);
     create(callback?: CreateCallback): this;
     _calculateRoomSize(size: number, cell: number): [number, number];
     _initRooms(): void;

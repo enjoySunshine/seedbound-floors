@@ -1,3 +1,4 @@
+import type { RNG } from "../rng.js";
 interface RoomOptions {
     roomWidth: [number, number];
     roomHeight: [number, number];
@@ -8,7 +9,7 @@ interface CorridorOptions {
 interface FeatureOptions extends RoomOptions, CorridorOptions {
 }
 export interface FeatureConstructor {
-    createRandomAt: (x: number, y: number, dx: number, dy: number, options: FeatureOptions) => Feature;
+    createRandomAt: (x: number, y: number, dx: number, dy: number, options: FeatureOptions, rng: RNG) => Feature;
 }
 interface DigCallback {
     (x: number, y: number, value: number): void;
@@ -46,15 +47,15 @@ export declare class Room extends Feature {
     /**
      * Room of random size, with a given doors and direction
      */
-    static createRandomAt(x: number, y: number, dx: number, dy: number, options: RoomOptions): Room;
+    static createRandomAt(x: number, y: number, dx: number, dy: number, options: RoomOptions, rng?: RNG): Room;
     /**
      * Room of random size, positioned around center coords
      */
-    static createRandomCenter(cx: number, cy: number, options: RoomOptions): Room;
+    static createRandomCenter(cx: number, cy: number, options: RoomOptions, rng?: RNG): Room;
     /**
      * Room of random size within a given dimensions
      */
-    static createRandom(availWidth: number, availHeight: number, options: RoomOptions): Room;
+    static createRandom(availWidth: number, availHeight: number, options: RoomOptions, rng?: RNG): Room;
     addDoor(x: number, y: number): this;
     /**
      * @param {function}
@@ -89,7 +90,7 @@ export declare class Corridor extends Feature {
     _endY: number;
     _endsWithAWall: boolean;
     constructor(startX: number, startY: number, endX: number, endY: number);
-    static createRandomAt(x: number, y: number, dx: number, dy: number, options: CorridorOptions): Corridor;
+    static createRandomAt(x: number, y: number, dx: number, dy: number, options: CorridorOptions, rng?: RNG): Corridor;
     debug(): void;
     isValid(isWallCallback: TestPositionCallback, canBeDugCallback: TestPositionCallback): boolean;
     /**

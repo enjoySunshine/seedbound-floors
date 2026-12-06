@@ -2,7 +2,8 @@ import { CreateCallback } from "./map.js";
 import Dungeon from "./dungeon.js";
 import { Room, Corridor, FeatureConstructor } from "./features.js";
 
-import RNG from "../rng.js";
+import type { RNG } from "../rng.js";
+import RNGGlobal from "../rng.js";
 import { DIRS } from "../constants.js";
 
 type FeatureType = "room" | "corridor";
@@ -32,8 +33,8 @@ export default class Digger extends Dungeon {
 	_dug: number;
 	_features: { [key:string]: number };
 
-	constructor(width: number, height: number, options: Partial<Options> = {}) {
-		super(width, height);
+	constructor(width: number, height: number, options: Partial<Options> = {}, rng: RNG = RNGGlobal) {
+		super(width, height, rng);
 		
 		this._options = Object.assign({
 			roomWidth: [3, 9], /* room minimum and maximum width */
@@ -146,7 +147,7 @@ export default class Digger extends Dungeon {
 	_firstRoom() {
 		let cx = Math.floor(this._width/2);
 		let cy = Math.floor(this._height/2);
-		let room = Room.createRandomCenter(cx, cy, this._options);
+		let room = Room.createRandomCenter(cx, cy, this._options, this._rng);
 		this._rooms.push(room);
 		room.create(this._digCallback);
 	}
@@ -169,7 +170,7 @@ export default class Digger extends Dungeon {
 		let arr = (prio2.length ? prio2 : prio1);
 		if (!arr.length) { return null; } /* no walls :/ */
 		
-		let id = RNG.getItem(arr.sort()) as string; // sort to make the order deterministic
+		let id = this._rng.getItem(arr.sort()) as string; // sort to make the order deterministic
 		delete this._walls[id];
 
 		return id;
@@ -180,9 +181,9 @@ export default class Digger extends Dungeon {
 	 * @returns {bool} was this a successful try?
 	 */
 	_tryFeature(x: number, y: number, dx: number, dy: number) {
-		let featureName = RNG.getWeightedValue(this._features) as FeatureType;
+		let featureName = this._rng.getWeightedValue(this._features) as FeatureType;
 		let ctor = FEATURES[featureName] as FeatureConstructor;
-		let feature = ctor.createRandomAt(x, y, dx, dy, this._options);
+		let feature = ctor.createRandomAt(x, y, dx, dy, this._options, this._rng);
 		
 		if (!feature.isValid(this._isWallCallback, this._canBeDugCallback)) {
 	//		console.log("not valid");

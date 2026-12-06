@@ -1,5 +1,6 @@
 import Noise from "./noise.js";
-import RNG from "../rng.js";
+import type { RNG } from "../rng.js";
+import RNGGlobal from "../rng.js";
 import { mod } from "../util.js";
 
 const F2 = 0.5 * (Math.sqrt(3) - 1);
@@ -20,8 +21,9 @@ export default class Simplex extends Noise {
 
 	/**
 	 * @param gradients Random gradients
+	 * @param rng Random source for the permutation table; defaults to the global ROT.RNG
 	 */
-	constructor(gradients = 256) {
+	constructor(gradients = 256, rng: RNG = RNGGlobal) {
 		super();
 
 		this._gradients = [
@@ -37,7 +39,7 @@ export default class Simplex extends Noise {
 
 		let permutations = [];
 		for (let i=0;i<gradients;i++) { permutations.push(i); }
-		permutations = RNG.shuffle(permutations);
+		permutations = rng.shuffle(permutations);
 
 		this._perms = [];
 		this._indexes = [];

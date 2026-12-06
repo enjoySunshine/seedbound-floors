@@ -1,5 +1,6 @@
 import { clamp } from "./util.js";
-import RNG from "./rng.js";
+import type { RNG } from "./rng.js";
+import RNGGlobal from "./rng.js";
 
 export type Color = [number, number, number];
 
@@ -115,12 +116,13 @@ export const lerpHSL = interpolateHSL;
  * Create a new random color based on this one
  * @param color
  * @param diff Set of standard deviations
+ * @param rng Random source; defaults to the global ROT.RNG
  */
-export function randomize(color: Color, diff: number | Color): Color {
-	if (!(diff instanceof Array)) { diff = Math.round(RNG.getNormal(0, diff)); }
+export function randomize(color: Color, diff: number | Color, rng: RNG = RNGGlobal): Color {
+	if (!(diff instanceof Array)) { diff = Math.round(rng.getNormal(0, diff)); }
 	let result = color.slice() as Color;
 	for (let i=0;i<3;i++) {
-		result[i] += (diff instanceof Array ? Math.round(RNG.getNormal(0, diff[i])) : diff);
+		result[i] += (diff instanceof Array ? Math.round(rng.getNormal(0, diff[i])) : diff);
 	}
 	return result;
 }

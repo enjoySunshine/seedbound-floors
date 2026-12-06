@@ -1,4 +1,5 @@
-import RNG from "./rng.js";
+import type { RNG } from "./rng.js";
+import RNGGlobal from "./rng.js";
 
 interface Options {
 	/** Use word mode? */
@@ -23,8 +24,10 @@ export default class StringGenerator {
 	_prefix: string[];
 	_priorValues: { [key:string]: number };
 	_data: { [key:string]: Events };
+	_rng: RNG;
 
-	constructor(options: Partial<Options>) {
+	constructor(options: Partial<Options>, rng: RNG = RNGGlobal) {
+		this._rng = rng;
 		this._options = {
 			words: false,
 			order: 3,
@@ -149,7 +152,7 @@ export default class StringGenerator {
 			available = data;
 		}
 
-		return RNG.getWeightedValue(available) as string;
+		return this._rng.getWeightedValue(available) as string;
 	}
 
 	/**

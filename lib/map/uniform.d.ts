@@ -1,6 +1,7 @@
 import { CreateCallback } from "./map.js";
 import Dungeon from "./dungeon.js";
 import { Room } from "./features.js";
+import type { RNG } from "../rng.js";
 interface Options {
     roomWidth: [number, number];
     roomHeight: [number, number];
@@ -20,7 +21,7 @@ export default class Uniform extends Dungeon {
     _unconnected: Room[];
     _map: number[][];
     _dug: number;
-    constructor(width: number, height: number, options: Partial<Options>);
+    constructor(width: number, height: number, options: Partial<Options>, rng?: RNG);
     /**
      * Create a map. If the time limit has been hit, returns null.
      * @see ROT.Map#create

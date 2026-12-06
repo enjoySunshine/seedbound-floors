@@ -1,3 +1,4 @@
+import type { RNG } from "./rng.js";
 export declare type Color = [number, number, number];
 export declare function fromString(str: string): Color;
 /**
@@ -30,8 +31,9 @@ export declare const lerpHSL: typeof interpolateHSL;
  * Create a new random color based on this one
  * @param color
  * @param diff Set of standard deviations
+ * @param rng Random source; defaults to the global ROT.RNG
  */
-export declare function randomize(color: Color, diff: number | Color): Color;
+export declare function randomize(color: Color, diff: number | Color, rng?: RNG): Color;
 /**
  * Converts an RGB color value to HSL. Expects 0..255 inputs, produces 0..1 outputs.
  */

@@ -1,4 +1,5 @@
-import RNG from "../rng.js";
+import type { RNG } from "../rng.js";
+import RNGGlobal from "../rng.js";
 
 interface RoomOptions {
 	roomWidth: [number, number];
@@ -12,7 +13,7 @@ interface CorridorOptions {
 interface FeatureOptions extends RoomOptions, CorridorOptions {};
 
 export interface FeatureConstructor {
-	createRandomAt: (x: number, y: number, dx: number, dy: number, options: FeatureOptions) => Feature;
+	createRandomAt: (x: number, y: number, dx: number, dy: number, options: FeatureOptions, rng: RNG) => Feature;
 }
 
 interface DigCallback { (x: number, y: number, value: number): void; }
@@ -57,32 +58,32 @@ export class Room extends Feature {
 	/**
 	 * Room of random size, with a given doors and direction
 	 */
-	static createRandomAt(x:number, y:number, dx:number, dy:number, options: RoomOptions) {
+	static createRandomAt(x:number, y:number, dx:number, dy:number, options: RoomOptions, rng: RNG = RNGGlobal) {
 		let min = options.roomWidth[0];
 		let max = options.roomWidth[1];
-		let width = RNG.getUniformInt(min, max);
-		
+		let width = rng.getUniformInt(min, max);
+
 		min = options.roomHeight[0];
 		max = options.roomHeight[1];
-		let height = RNG.getUniformInt(min, max);
-		
+		let height = rng.getUniformInt(min, max);
+
 		if (dx == 1) { /* to the right */
-			let y2 = y - Math.floor(RNG.getUniform() * height);
+			let y2 = y - Math.floor(rng.getUniform() * height);
 			return new this(x+1, y2, x+width, y2+height-1, x, y);
 		}
-		
+
 		if (dx == -1) { /* to the left */
-			let y2 = y - Math.floor(RNG.getUniform() * height);
+			let y2 = y - Math.floor(rng.getUniform() * height);
 			return new this(x-width, y2, x-1, y2+height-1, x, y);
 		}
 
 		if (dy == 1) { /* to the bottom */
-			let x2 = x - Math.floor(RNG.getUniform() * width);
+			let x2 = x - Math.floor(rng.getUniform() * width);
 			return new this(x2, y+1, x2+width-1, y+height, x, y);
 		}
 
 		if (dy == -1) { /* to the top */
-			let x2 = x - Math.floor(RNG.getUniform() * width);
+			let x2 = x - Math.floor(rng.getUniform() * width);
 			return new this(x2, y-height, x2+width-1, y-1, x, y);
 		}
 
@@ -92,17 +93,17 @@ export class Room extends Feature {
 	/**
 	 * Room of random size, positioned around center coords
 	 */
-	static createRandomCenter(cx: number, cy: number, options: RoomOptions) {
+	static createRandomCenter(cx: number, cy: number, options: RoomOptions, rng: RNG = RNGGlobal) {
 		let min = options.roomWidth[0];
 		let max = options.roomWidth[1];
-		let width = RNG.getUniformInt(min, max);
-		
+		let width = rng.getUniformInt(min, max);
+
 		min = options.roomHeight[0];
 		max = options.roomHeight[1];
-		let height = RNG.getUniformInt(min, max);
+		let height = rng.getUniformInt(min, max);
 
-		let x1 = cx - Math.floor(RNG.getUniform()*width);
-		let y1 = cy - Math.floor(RNG.getUniform()*height);
+		let x1 = cx - Math.floor(rng.getUniform()*width);
+		let y1 = cy - Math.floor(rng.getUniform()*height);
 		let x2 = x1 + width - 1;
 		let y2 = y1 + height - 1;
 
@@ -112,20 +113,20 @@ export class Room extends Feature {
 	/**
 	 * Room of random size within a given dimensions
 	 */
-	static createRandom(availWidth: number, availHeight: number, options: RoomOptions) {
+	static createRandom(availWidth: number, availHeight: number, options: RoomOptions, rng: RNG = RNGGlobal) {
 		let min = options.roomWidth[0];
 		let max = options.roomWidth[1];
-		let width = RNG.getUniformInt(min, max);
-		
+		let width = rng.getUniformInt(min, max);
+
 		min = options.roomHeight[0];
 		max = options.roomHeight[1];
-		let height = RNG.getUniformInt(min, max);
-		
+		let height = rng.getUniformInt(min, max);
+
 		let left = availWidth - width - 1;
 		let top = availHeight - height - 1;
 
-		let x1 = 1 + Math.floor(RNG.getUniform()*left);
-		let y1 = 1 + Math.floor(RNG.getUniform()*top);
+		let x1 = 1 + Math.floor(rng.getUniform()*left);
+		let y1 = 1 + Math.floor(rng.getUniform()*top);
 		let x2 = x1 + width - 1;
 		let y2 = y1 + height - 1;
 
@@ -252,11 +253,11 @@ export class Corridor extends Feature {
 		this._endsWithAWall = true;
 	}
 
-	static createRandomAt(x: number, y: number, dx: number, dy: number, options: CorridorOptions) {
+	static createRandomAt(x: number, y: number, dx: number, dy: number, options: CorridorOptions, rng: RNG = RNGGlobal) {
 		let min = options.corridorLength[0];
 		let max = options.corridorLength[1];
-		let length = RNG.getUniformInt(min, max);
-		
+		let length = rng.getUniformInt(min, max);
+
 		return new this(x, y, x + dx*length, y + dy*length);
 	}
 

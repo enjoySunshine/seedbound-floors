@@ -1,5 +1,6 @@
 import Map, { CreateCallback } from "./map.js";
-import RNG from "../rng.js";
+import type { RNG } from "../rng.js";
+import RNGGlobal from "../rng.js";
 
 /**
  * Icey's Maze generator
@@ -9,8 +10,8 @@ export default class IceyMaze extends Map {
 	_regularity: number;
 	_map: number[][];
 
-	constructor(width: number, height: number, regularity = 0) {
-		super(width, height);
+	constructor(width: number, height: number, regularity = 0, rng: RNG = RNGGlobal) {
+		super(width, height, rng);
 		this._regularity = regularity;
 		this._map = [];
 	}
@@ -37,15 +38,15 @@ export default class IceyMaze extends Map {
 			[0, 0]
 		];
 		do {
-			cx = 1 + 2*Math.floor(RNG.getUniform()*(width-1) / 2);
-			cy = 1 + 2*Math.floor(RNG.getUniform()*(height-1) / 2);
+			cx = 1 + 2*Math.floor(this._rng.getUniform()*(width-1) / 2);
+			cy = 1 + 2*Math.floor(this._rng.getUniform()*(height-1) / 2);
 
 			if (!done) { map[cx][cy] = 0; }
 			
 			if (!map[cx][cy]) {
 				this._randomize(dirs);
 				do {
-					if (Math.floor(RNG.getUniform()*(this._regularity+1)) == 0) { this._randomize(dirs); }
+					if (Math.floor(this._rng.getUniform()*(this._regularity+1)) == 0) { this._randomize(dirs); }
 					blocked = true;
 					for (let i=0;i<4;i++) {
 						nx = cx + dirs[i][0]*2;
@@ -80,7 +81,7 @@ export default class IceyMaze extends Map {
 			dirs[i][1] = 0;
 		}
 		
-		switch (Math.floor(RNG.getUniform()*4)) {
+		switch (Math.floor(this._rng.getUniform()*4)) {
 			case 0:
 				dirs[0][0] = -1; dirs[1][0] = 1;
 				dirs[2][1] = -1; dirs[3][1] = 1;

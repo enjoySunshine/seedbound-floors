@@ -1,9 +1,9 @@
-function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
-function _createForOfIteratorHelperLoose(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (it) return (it = it.call(o)).next.bind(it); if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; return function () { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
-function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) arr2[i] = arr[i]; return arr2; }
-function _inheritsLoose(subClass, superClass) { subClass.prototype = Object.create(superClass.prototype); subClass.prototype.constructor = subClass; _setPrototypeOf(subClass, superClass); }
-function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
+function _createForOfIteratorHelperLoose(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (t) return (t = t.call(r)).next.bind(t); if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var o = 0; return function () { return o >= r.length ? { done: !0 } : { done: !1, value: r[o++] }; }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _callSpread(a, e, l) { return a.apply(e, l); }
+function _inheritsLoose(t, o) { t.prototype = Object.create(o.prototype), t.prototype.constructor = t, _setPrototypeOf(t, o); }
+function _setPrototypeOf(t, e) { return _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function (t, e) { return t.__proto__ = e, t; }, _setPrototypeOf(t, e); }
 (function (global, factory) {
   typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports) : typeof define === 'function' && define.amd ? define(['exports'], factory) : (global = typeof globalThis !== 'undefined' ? globalThis : global || self, factory(global.ROT = {}));
 })(this, function (exports) {
@@ -157,7 +157,14 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     };
     return RNG;
   }();
-  var RNG$1 = new RNG().setSeed(Date.now());
+  /**
+   * Global RNG singleton. Legacy code that does not supply its own random source
+   * keeps using this one (e.g. ROT.RNG.setSeed(...)); its output sequence is
+   * unchanged. New code that needs an independent random source should obtain one
+   * with ROT.RNG.clone() (or by importing the RNG class above), seed it and pass
+   * it explicitly to the generator/noise/string/color APIs.
+   */
+  var RNGGlobal = new RNG().setSeed(Date.now());
 
   /**
    * @class Abstract display backend module
@@ -175,13 +182,13 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     return Backend;
   }();
   var Canvas = /*#__PURE__*/function (_Backend) {
-    _inheritsLoose(Canvas, _Backend);
     function Canvas() {
       var _this;
       _this = _Backend.call(this) || this;
       _this._ctx = document.createElement("canvas").getContext("2d");
       return _this;
     }
+    _inheritsLoose(Canvas, _Backend);
     var _proto3 = Canvas.prototype;
     _proto3.schedule = function schedule(cb) {
       requestAnimationFrame(cb);
@@ -294,7 +301,6 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @private
    */
   var Hex = /*#__PURE__*/function (_Canvas) {
-    _inheritsLoose(Hex, _Canvas);
     function Hex() {
       var _this2;
       _this2 = _Canvas.call(this) || this;
@@ -303,6 +309,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       _this2._hexSize = 0;
       return _this2;
     }
+    _inheritsLoose(Hex, _Canvas);
     var _proto4 = Hex.prototype;
     _proto4.draw = function draw(data, clearBefore) {
       var x = data[0],
@@ -431,7 +438,6 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @private
    */
   var Rect = /*#__PURE__*/function (_Canvas2) {
-    _inheritsLoose(Rect, _Canvas2);
     function Rect() {
       var _this3;
       _this3 = _Canvas2.call(this) || this;
@@ -440,6 +446,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       _this3._canvasCache = {};
       return _this3;
     }
+    _inheritsLoose(Rect, _Canvas2);
     var _proto5 = Rect.prototype;
     _proto5.setOptions = function setOptions(options) {
       _Canvas2.prototype.setOptions.call(this, options);
@@ -548,13 +555,13 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @private
    */
   var Tile = /*#__PURE__*/function (_Canvas3) {
-    _inheritsLoose(Tile, _Canvas3);
     function Tile() {
       var _this4;
       _this4 = _Canvas3.call(this) || this;
       _this4._colorCanvas = document.createElement("canvas");
       return _this4;
     }
+    _inheritsLoose(Tile, _Canvas3);
     var _proto6 = Tile.prototype;
     _proto6.draw = function draw(data, clearBefore) {
       var x = data[0],
@@ -757,14 +764,18 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * Create a new random color based on this one
    * @param color
    * @param diff Set of standard deviations
+   * @param rng Random source; defaults to the global ROT.RNG
    */
-  function randomize(color, diff) {
+  function randomize(color, diff, rng) {
+    if (rng === void 0) {
+      rng = RNGGlobal;
+    }
     if (!(diff instanceof Array)) {
-      diff = Math.round(RNG$1.getNormal(0, diff));
+      diff = Math.round(rng.getNormal(0, diff));
     }
     var result = color.slice();
     for (var i = 0; i < 3; i++) {
-      result[i] += diff instanceof Array ? Math.round(RNG$1.getNormal(0, diff[i])) : diff;
+      result[i] += diff instanceof Array ? Math.round(rng.getNormal(0, diff[i])) : diff;
     }
     return result;
   }
@@ -1009,7 +1020,6 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @private
    */
   var TileGL = /*#__PURE__*/function (_Backend2) {
-    _inheritsLoose(TileGL, _Backend2);
     function TileGL() {
       var _this5;
       _this5 = _Backend2.call(this) || this;
@@ -1025,6 +1035,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       return _this5;
     }
+    _inheritsLoose(TileGL, _Backend2);
     TileGL.isSupported = function isSupported() {
       return !!document.createElement("canvas").getContext("webgl2", {
         preserveDrawingBuffer: true
@@ -1064,7 +1075,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         if (opts.tileColorize) {
           gl.clearColor(0, 0, 0, 0);
         } else {
-          gl.clearColor.apply(gl, parseColor(bg));
+          _callSpread(gl.clearColor, gl, parseColor(bg));
         }
         gl.clear(gl.COLOR_BUFFER_BIT);
       }
@@ -1134,7 +1145,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     };
     _proto7.clear = function clear() {
       var gl = this._gl;
-      gl.clearColor.apply(gl, parseColor(this._options.bg));
+      _callSpread(gl.clearColor, gl, parseColor(this._options.bg));
       gl.scissor(0, 0, gl.canvas.width, gl.canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT);
     };
@@ -1279,7 +1290,6 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     return r * 36 + g * 6 + b * 1 + 16;
   }
   var Term = /*#__PURE__*/function (_Backend3) {
-    _inheritsLoose(Term, _Backend3);
     function Term() {
       var _this8;
       _this8 = _Backend3.call(this) || this;
@@ -1288,6 +1298,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       _this8._lastColor = "";
       return _this8;
     }
+    _inheritsLoose(Term, _Backend3);
     var _proto8 = Term.prototype;
     _proto8.schedule = function schedule(cb) {
       setTimeout(cb, 1000 / 60);
@@ -1512,7 +1523,6 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       i++; /* advance to next token */
     }
-
     tokens.push({
       type: TYPE_NEWLINE
     }); /* insert fake newline to fix the last text line */
@@ -2178,7 +2188,11 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * Offers configurable order and prior.
    */
   var StringGenerator = /*#__PURE__*/function () {
-    function StringGenerator(options) {
+    function StringGenerator(options, rng) {
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
+      this._rng = rng;
       this._options = {
         words: false,
         order: 3,
@@ -2198,15 +2212,15 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Remove all learning data
      */
-    var _proto10 = StringGenerator.prototype;
-    _proto10.clear = function clear() {
+    var _proto0 = StringGenerator.prototype;
+    _proto0.clear = function clear() {
       this._data = {};
       this._priorValues = {};
     }
     /**
      * @returns {string} Generated string
      */;
-    _proto10.generate = function generate() {
+    _proto0.generate = function generate() {
       var result = [this._sample(this._prefix)];
       while (result[result.length - 1] != this._boundary) {
         result.push(this._sample(result));
@@ -2216,7 +2230,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Observe (learn) a string from a training set
      */;
-    _proto10.observe = function observe(string) {
+    _proto0.observe = function observe(string) {
       var tokens = this._split(string);
       for (var i = 0; i < tokens.length; i++) {
         this._priorValues[tokens[i]] = this._options.prior;
@@ -2231,7 +2245,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         }
       }
     };
-    _proto10.getStats = function getStats() {
+    _proto0.getStats = function getStats() {
       var parts = [];
       var priorCount = Object.keys(this._priorValues).length;
       priorCount--; // boundary
@@ -2249,21 +2263,21 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {string}
      * @returns {string[]}
      */;
-    _proto10._split = function _split(str) {
+    _proto0._split = function _split(str) {
       return str.split(this._options.words ? /\s+/ : "");
     }
     /**
      * @param {string[]}
      * @returns {string}
      */;
-    _proto10._join = function _join(arr) {
+    _proto0._join = function _join(arr) {
       return arr.join(this._options.words ? " " : "");
     }
     /**
      * @param {string[]} context
      * @param {string} event
      */;
-    _proto10._observeEvent = function _observeEvent(context, event) {
+    _proto0._observeEvent = function _observeEvent(context, event) {
       var key = this._join(context);
       if (!(key in this._data)) {
         this._data[key] = {};
@@ -2278,7 +2292,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {string[]}
      * @returns {string}
      */;
-    _proto10._sample = function _sample(context) {
+    _proto0._sample = function _sample(context) {
       context = this._backoff(context);
       var key = this._join(context);
       var data = this._data[key];
@@ -2293,13 +2307,13 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       } else {
         available = data;
       }
-      return RNG$1.getWeightedValue(available);
+      return this._rng.getWeightedValue(available);
     }
     /**
      * @param {string[]}
      * @returns {string[]}
      */;
-    _proto10._backoff = function _backoff(context) {
+    _proto0._backoff = function _backoff(context) {
       if (context.length > this._options.order) {
         context = context.slice(-this._options.order);
       } else if (context.length < this._options.order) {
@@ -2317,11 +2331,11 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       this.heap = [];
       this.timestamp = 0;
     }
-    var _proto11 = MinHeap.prototype;
-    _proto11.lessThan = function lessThan(a, b) {
+    var _proto1 = MinHeap.prototype;
+    _proto1.lessThan = function lessThan(a, b) {
       return a.key == b.key ? a.timestamp < b.timestamp : a.key < b.key;
     };
-    _proto11.shift = function shift(v) {
+    _proto1.shift = function shift(v) {
       this.heap = this.heap.map(function (_ref) {
         var key = _ref.key,
           value = _ref.value,
@@ -2333,10 +2347,10 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         };
       });
     };
-    _proto11.len = function len() {
+    _proto1.len = function len() {
       return this.heap.length;
     };
-    _proto11.push = function push(value, key) {
+    _proto1.push = function push(value, key) {
       this.timestamp += 1;
       var loc = this.len();
       this.heap.push({
@@ -2346,7 +2360,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       });
       this.updateUp(loc);
     };
-    _proto11.pop = function pop() {
+    _proto1.pop = function pop() {
       if (this.len() == 0) {
         throw new Error("no element to pop");
       }
@@ -2359,7 +2373,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       return top;
     };
-    _proto11.find = function find(v) {
+    _proto1.find = function find(v) {
       for (var i = 0; i < this.len(); i++) {
         if (v == this.heap[i].value) {
           return this.heap[i];
@@ -2367,7 +2381,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       return null;
     };
-    _proto11.remove = function remove(v) {
+    _proto1.remove = function remove(v) {
       var index = null;
       for (var i = 0; i < this.len(); i++) {
         if (v == this.heap[i].value) {
@@ -2390,24 +2404,24 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       return true;
     };
-    _proto11.parentNode = function parentNode(x) {
+    _proto1.parentNode = function parentNode(x) {
       return Math.floor((x - 1) / 2);
     };
-    _proto11.leftChildNode = function leftChildNode(x) {
+    _proto1.leftChildNode = function leftChildNode(x) {
       return 2 * x + 1;
     };
-    _proto11.rightChildNode = function rightChildNode(x) {
+    _proto1.rightChildNode = function rightChildNode(x) {
       return 2 * x + 2;
     };
-    _proto11.existNode = function existNode(x) {
+    _proto1.existNode = function existNode(x) {
       return x >= 0 && x < this.heap.length;
     };
-    _proto11.swap = function swap(x, y) {
+    _proto1.swap = function swap(x, y) {
       var t = this.heap[x];
       this.heap[x] = this.heap[y];
       this.heap[y] = t;
     };
-    _proto11.minNode = function minNode(numbers) {
+    _proto1.minNode = function minNode(numbers) {
       var validnumbers = numbers.filter(this.existNode.bind(this));
       var minimal = validnumbers[0];
       for (var _iterator = _createForOfIteratorHelperLoose(validnumbers), _step; !(_step = _iterator()).done;) {
@@ -2418,7 +2432,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       return minimal;
     };
-    _proto11.updateUp = function updateUp(x) {
+    _proto1.updateUp = function updateUp(x) {
       if (x == 0) {
         return;
       }
@@ -2428,7 +2442,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         this.updateUp(parent);
       }
     };
-    _proto11.updateDown = function updateDown(x) {
+    _proto1.updateDown = function updateDown(x) {
       var leftChild = this.leftChildNode(x);
       var rightChild = this.rightChildNode(x);
       if (!this.existNode(leftChild)) {
@@ -2440,7 +2454,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         this.updateDown(m);
       }
     };
-    _proto11.debugPrint = function debugPrint() {
+    _proto1.debugPrint = function debugPrint() {
       console.log(this.heap);
     };
     return MinHeap;
@@ -2456,14 +2470,14 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * @returns {number} Elapsed time
      */
-    var _proto12 = EventQueue.prototype;
-    _proto12.getTime = function getTime() {
+    var _proto10 = EventQueue.prototype;
+    _proto10.getTime = function getTime() {
       return this._time;
     }
     /**
      * Clear all scheduled events
      */;
-    _proto12.clear = function clear() {
+    _proto10.clear = function clear() {
       this._events = new MinHeap();
       return this;
     }
@@ -2471,14 +2485,14 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {?} event
      * @param {number} time
      */;
-    _proto12.add = function add(event, time) {
+    _proto10.add = function add(event, time) {
       this._events.push(event, time);
     }
     /**
      * Locates the nearest event, advances time if necessary. Returns that event and removes it from the queue.
      * @returns {? || null} The event previously added by addEvent, null if no event available
      */;
-    _proto12.get = function get() {
+    _proto10.get = function get() {
       if (!this._events.len()) {
         return null;
       }
@@ -2497,7 +2511,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {?} event
      * @returns {number} time
      */;
-    _proto12.getEventTime = function getEventTime(event) {
+    _proto10.getEventTime = function getEventTime(event) {
       var r = this._events.find(event);
       if (r) {
         var key = r.key;
@@ -2510,7 +2524,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {?} event
      * @returns {bool} success?
      */;
-    _proto12.remove = function remove(event) {
+    _proto10.remove = function remove(event) {
       return this._events.remove(event);
     };
     return EventQueue;
@@ -2527,15 +2541,15 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * @see ROT.EventQueue#getTime
      */
-    var _proto13 = Scheduler.prototype;
-    _proto13.getTime = function getTime() {
+    var _proto11 = Scheduler.prototype;
+    _proto11.getTime = function getTime() {
       return this._queue.getTime();
     }
     /**
      * @param {?} item
      * @param {bool} repeat
      */;
-    _proto13.add = function add(item, repeat) {
+    _proto11.add = function add(item, repeat) {
       if (repeat) {
         this._repeat.push(item);
       }
@@ -2546,13 +2560,13 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {?} item
      * @returns {number} time
      */;
-    _proto13.getTimeOf = function getTimeOf(item) {
+    _proto11.getTimeOf = function getTimeOf(item) {
       return this._queue.getEventTime(item);
     }
     /**
      * Clear all items
      */;
-    _proto13.clear = function clear() {
+    _proto11.clear = function clear() {
       this._queue.clear();
       this._repeat = [];
       this._current = null;
@@ -2563,7 +2577,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {?} item
      * @returns {bool} successful?
      */;
-    _proto13.remove = function remove(item) {
+    _proto11.remove = function remove(item) {
       var result = this._queue.remove(item);
       var index = this._repeat.indexOf(item);
       if (index != -1) {
@@ -2578,7 +2592,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * Schedule next item
      * @returns {?}
      */;
-    _proto13.next = function next() {
+    _proto11.next = function next() {
       this._current = this._queue.get();
       return this._current;
     };
@@ -2588,16 +2602,16 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @class Simple fair scheduler (round-robin style)
    */
   var Simple = /*#__PURE__*/function (_Scheduler) {
-    _inheritsLoose(Simple, _Scheduler);
     function Simple() {
       return _Scheduler.apply(this, arguments) || this;
     }
-    var _proto14 = Simple.prototype;
-    _proto14.add = function add(item, repeat) {
+    _inheritsLoose(Simple, _Scheduler);
+    var _proto12 = Simple.prototype;
+    _proto12.add = function add(item, repeat) {
       this._queue.add(item, 0);
       return _Scheduler.prototype.add.call(this, item, repeat);
     };
-    _proto14.next = function next() {
+    _proto12.next = function next() {
       if (this._current !== null && this._repeat.indexOf(this._current) != -1) {
         this._queue.add(this._current, 0);
       }
@@ -2609,25 +2623,25 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @class Speed-based scheduler
    */
   var Speed = /*#__PURE__*/function (_Scheduler2) {
-    _inheritsLoose(Speed, _Scheduler2);
     function Speed() {
       return _Scheduler2.apply(this, arguments) || this;
     }
-    var _proto15 = Speed.prototype;
+    _inheritsLoose(Speed, _Scheduler2);
+    var _proto13 = Speed.prototype;
     /**
      * @param {object} item anything with "getSpeed" method
      * @param {bool} repeat
      * @param {number} [time=1/item.getSpeed()]
      * @see ROT.Scheduler#add
      */
-    _proto15.add = function add(item, repeat, time) {
+    _proto13.add = function add(item, repeat, time) {
       this._queue.add(item, time !== undefined ? time : 1 / item.getSpeed());
       return _Scheduler2.prototype.add.call(this, item, repeat);
     }
     /**
      * @see ROT.Scheduler#next
      */;
-    _proto15.next = function next() {
+    _proto13.next = function next() {
       if (this._current && this._repeat.indexOf(this._current) != -1) {
         this._queue.add(this._current, 1 / this._current.getSpeed());
       }
@@ -2640,7 +2654,6 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @augments ROT.Scheduler
    */
   var Action = /*#__PURE__*/function (_Scheduler3) {
-    _inheritsLoose(Action, _Scheduler3);
     function Action() {
       var _this9;
       _this9 = _Scheduler3.call(this) || this;
@@ -2654,16 +2667,17 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {number} [time=1]
      * @see ROT.Scheduler#add
      */
-    var _proto16 = Action.prototype;
-    _proto16.add = function add(item, repeat, time) {
+    _inheritsLoose(Action, _Scheduler3);
+    var _proto14 = Action.prototype;
+    _proto14.add = function add(item, repeat, time) {
       this._queue.add(item, time || this._defaultDuration);
       return _Scheduler3.prototype.add.call(this, item, repeat);
     };
-    _proto16.clear = function clear() {
+    _proto14.clear = function clear() {
       this._duration = this._defaultDuration;
       return _Scheduler3.prototype.clear.call(this);
     };
-    _proto16.remove = function remove(item) {
+    _proto14.remove = function remove(item) {
       if (item == this._current) {
         this._duration = this._defaultDuration;
       }
@@ -2672,7 +2686,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * @see ROT.Scheduler#next
      */;
-    _proto16.next = function next() {
+    _proto14.next = function next() {
       if (this._current !== null && this._repeat.indexOf(this._current) != -1) {
         this._queue.add(this._current, this._duration || this._defaultDuration);
         this._duration = this._defaultDuration;
@@ -2682,7 +2696,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Set duration for the active item
      */;
-    _proto16.setDuration = function setDuration(time) {
+    _proto14.setDuration = function setDuration(time) {
       if (this._current) {
         this._duration = time;
       }
@@ -2717,8 +2731,8 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {int} cy center-y
      * @param {int} r range
      */
-    var _proto17 = FOV.prototype;
-    _proto17._getCircle = function _getCircle(cx, cy, r) {
+    var _proto15 = FOV.prototype;
+    _proto15._getCircle = function _getCircle(cx, cy, r) {
       var result = [];
       var dirs, countFactor, startOffset;
       switch (this._options.topology) {
@@ -2760,12 +2774,12 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @augments ROT.FOV
    */
   var DiscreteShadowcasting = /*#__PURE__*/function (_FOV) {
-    _inheritsLoose(DiscreteShadowcasting, _FOV);
     function DiscreteShadowcasting() {
       return _FOV.apply(this, arguments) || this;
     }
-    var _proto18 = DiscreteShadowcasting.prototype;
-    _proto18.compute = function compute(x, y, R, callback) {
+    _inheritsLoose(DiscreteShadowcasting, _FOV);
+    var _proto16 = DiscreteShadowcasting.prototype;
+    _proto16.compute = function compute(x, y, R, callback) {
       /* this place is always visible */
       callback(x, y, 0, 1);
       /* standing in a dark place. FIXME is this a good idea?  */
@@ -2800,7 +2814,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {bool} blocks Does current cell block visibility?
      * @param {int[][]} DATA shadowed angle pairs
      */;
-    _proto18._visibleCoords = function _visibleCoords(A, B, blocks, DATA) {
+    _proto16._visibleCoords = function _visibleCoords(A, B, blocks, DATA) {
       if (A < 0) {
         var v1 = this._visibleCoords(0, B, blocks, DATA);
         var v2 = this._visibleCoords(360 + A, 360, blocks, DATA);
@@ -2862,12 +2876,12 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @augments ROT.FOV
    */
   var PreciseShadowcasting = /*#__PURE__*/function (_FOV2) {
-    _inheritsLoose(PreciseShadowcasting, _FOV2);
     function PreciseShadowcasting() {
       return _FOV2.apply(this, arguments) || this;
     }
-    var _proto19 = PreciseShadowcasting.prototype;
-    _proto19.compute = function compute(x, y, R, callback) {
+    _inheritsLoose(PreciseShadowcasting, _FOV2);
+    var _proto17 = PreciseShadowcasting.prototype;
+    _proto17.compute = function compute(x, y, R, callback) {
       /* this place is always visible */
       callback(x, y, 0, 1);
       /* standing in a dark place. FIXME is this a good idea?  */
@@ -2904,7 +2918,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {bool} blocks Does current arc block visibility?
      * @param {int[][]} SHADOWS list of active shadows
      */;
-    _proto19._checkVisibility = function _checkVisibility(A1, A2, blocks, SHADOWS) {
+    _proto17._checkVisibility = function _checkVisibility(A1, A2, blocks, SHADOWS) {
       if (A1[0] > A2[0]) {
         /* split into two sub-arcs */
         var v1 = this._checkVisibility(A1, [A1[1], A1[1]], blocks, SHADOWS);
@@ -2990,7 +3004,6 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
           return 1; /* whole arc visible! */
         }
       }
-
       var arcLength = (A2[0] * A1[1] - A1[0] * A2[1]) / (A1[1] * A2[1]);
       return visibleLength / arcLength;
     };
@@ -3005,11 +3018,11 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @augments ROT.FOV
    */
   var RecursiveShadowcasting = /*#__PURE__*/function (_FOV3) {
-    _inheritsLoose(RecursiveShadowcasting, _FOV3);
     function RecursiveShadowcasting() {
       return _FOV3.apply(this, arguments) || this;
     }
-    var _proto20 = RecursiveShadowcasting.prototype;
+    _inheritsLoose(RecursiveShadowcasting, _FOV3);
+    var _proto18 = RecursiveShadowcasting.prototype;
     /**
      * Compute visibility for a 360-degree circle
      * @param {int} x
@@ -3017,7 +3030,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {int} R Maximum visibility radius
      * @param {function} callback
      */
-    _proto20.compute = function compute(x, y, R, callback) {
+    _proto18.compute = function compute(x, y, R, callback) {
       //You can always see your own tile
       callback(x, y, 0, 1);
       for (var i = 0; i < OCTANTS.length; i++) {
@@ -3032,7 +3045,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {int} dir Direction to look in (expressed in a ROT.DIRS value);
      * @param {function} callback
      */;
-    _proto20.compute180 = function compute180(x, y, R, dir, callback) {
+    _proto18.compute180 = function compute180(x, y, R, dir, callback) {
       //You can always see your own tile
       callback(x, y, 0, 1);
       var previousOctant = (dir - 1 + 8) % 8; //Need to retrieve the previous octant to render a full 180 degrees
@@ -3051,7 +3064,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {int} dir Direction to look in (expressed in a ROT.DIRS value);
      * @param {function} callback
      */
-    _proto20.compute90 = function compute90(x, y, R, dir, callback) {
+    _proto18.compute90 = function compute90(x, y, R, dir, callback) {
       //You can always see your own tile
       callback(x, y, 0, 1);
       var previousOctant = (dir - 1 + 8) % 8; //Need to retrieve the previous octant to render a full 90 degrees
@@ -3066,7 +3079,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {int} R Maximum visibility radius
      * @param {function} callback
      */;
-    _proto20._renderOctant = function _renderOctant(x, y, octant, R, callback) {
+    _proto18._renderOctant = function _renderOctant(x, y, octant, R, callback) {
       //Radius incremented by 1 to provide same coverage area as other shadowcasting radiuses
       this._castVisibility(x, y, 1, 1.0, 0.0, R + 1, octant[0], octant[1], octant[2], octant[3], callback);
     }
@@ -3084,7 +3097,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {int} yy
      * @param {function} callback The callback to use when we hit a block that is visible
      */;
-    _proto20._castVisibility = function _castVisibility(startX, startY, row, visSlopeStart, visSlopeEnd, radius, xx, xy, yx, yy, callback) {
+    _proto18._castVisibility = function _castVisibility(startX, startY, row, visSlopeStart, visSlopeEnd, radius, xx, xy, yx, yy, callback) {
       if (visSlopeStart < visSlopeEnd) {
         return;
       }
@@ -3149,19 +3162,24 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @class Base map generator
      * @param {int} [width=ROT.DEFAULT_WIDTH]
      * @param {int} [height=ROT.DEFAULT_HEIGHT]
+     * @param {ROT.RNG} [rng] Random source; defaults to the global ROT.RNG
      */
-    function Map(width, height) {
+    function Map(width, height, rng) {
       if (width === void 0) {
         width = DEFAULT_WIDTH;
       }
       if (height === void 0) {
         height = DEFAULT_HEIGHT;
       }
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
       this._width = width;
       this._height = height;
+      this._rng = rng;
     }
-    var _proto21 = Map.prototype;
-    _proto21._fillMap = function _fillMap(value) {
+    var _proto19 = Map.prototype;
+    _proto19._fillMap = function _fillMap(value) {
       var map = [];
       for (var i = 0; i < this._width; i++) {
         map.push([]);
@@ -3178,12 +3196,12 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @augments ROT.Map
    */
   var Arena = /*#__PURE__*/function (_Map) {
-    _inheritsLoose(Arena, _Map);
     function Arena() {
       return _Map.apply(this, arguments) || this;
     }
-    var _proto22 = Arena.prototype;
-    _proto22.create = function create(callback) {
+    _inheritsLoose(Arena, _Map);
+    var _proto20 = Arena.prototype;
+    _proto20.create = function create(callback) {
       var w = this._width - 1;
       var h = this._height - 1;
       for (var i = 0; i <= w; i++) {
@@ -3201,27 +3219,30 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @augments ROT.Map
    */
   var Dungeon = /*#__PURE__*/function (_Map2) {
-    _inheritsLoose(Dungeon, _Map2);
-    function Dungeon(width, height) {
-      var _this10;
-      _this10 = _Map2.call(this, width, height) || this;
-      _this10._rooms = [];
-      _this10._corridors = [];
-      return _this10;
+    function Dungeon(width, height, rng) {
+      var _this0;
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
+      _this0 = _Map2.call(this, width, height, rng) || this;
+      _this0._rooms = [];
+      _this0._corridors = [];
+      return _this0;
     }
     /**
      * Get all generated rooms
      * @returns {ROT.Map.Feature.Room[]}
      */
-    var _proto23 = Dungeon.prototype;
-    _proto23.getRooms = function getRooms() {
+    _inheritsLoose(Dungeon, _Map2);
+    var _proto21 = Dungeon.prototype;
+    _proto21.getRooms = function getRooms() {
       return this._rooms;
     }
     /**
      * Get all generated corridors
      * @returns {ROT.Map.Feature.Corridor[]}
      */;
-    _proto23.getCorridors = function getCorridors() {
+    _proto21.getCorridors = function getCorridors() {
       return this._corridors;
     };
     return Dungeon;
@@ -3241,48 +3262,51 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @param {int} [doorY]
    */
   var Room = /*#__PURE__*/function (_Feature) {
-    _inheritsLoose(Room, _Feature);
     function Room(x1, y1, x2, y2, doorX, doorY) {
-      var _this11;
-      _this11 = _Feature.call(this) || this;
-      _this11._x1 = x1;
-      _this11._y1 = y1;
-      _this11._x2 = x2;
-      _this11._y2 = y2;
-      _this11._doors = {};
+      var _this1;
+      _this1 = _Feature.call(this) || this;
+      _this1._x1 = x1;
+      _this1._y1 = y1;
+      _this1._x2 = x2;
+      _this1._y2 = y2;
+      _this1._doors = {};
       if (doorX !== undefined && doorY !== undefined) {
-        _this11.addDoor(doorX, doorY);
+        _this1.addDoor(doorX, doorY);
       }
-      return _this11;
+      return _this1;
     }
+    _inheritsLoose(Room, _Feature);
     /**
      * Room of random size, with a given doors and direction
      */
-    Room.createRandomAt = function createRandomAt(x, y, dx, dy, options) {
+    Room.createRandomAt = function createRandomAt(x, y, dx, dy, options, rng) {
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
       var min = options.roomWidth[0];
       var max = options.roomWidth[1];
-      var width = RNG$1.getUniformInt(min, max);
+      var width = rng.getUniformInt(min, max);
       min = options.roomHeight[0];
       max = options.roomHeight[1];
-      var height = RNG$1.getUniformInt(min, max);
+      var height = rng.getUniformInt(min, max);
       if (dx == 1) {
         /* to the right */
-        var y2 = y - Math.floor(RNG$1.getUniform() * height);
+        var y2 = y - Math.floor(rng.getUniform() * height);
         return new this(x + 1, y2, x + width, y2 + height - 1, x, y);
       }
       if (dx == -1) {
         /* to the left */
-        var _y = y - Math.floor(RNG$1.getUniform() * height);
+        var _y = y - Math.floor(rng.getUniform() * height);
         return new this(x - width, _y, x - 1, _y + height - 1, x, y);
       }
       if (dy == 1) {
         /* to the bottom */
-        var x2 = x - Math.floor(RNG$1.getUniform() * width);
+        var x2 = x - Math.floor(rng.getUniform() * width);
         return new this(x2, y + 1, x2 + width - 1, y + height, x, y);
       }
       if (dy == -1) {
         /* to the top */
-        var _x = x - Math.floor(RNG$1.getUniform() * width);
+        var _x = x - Math.floor(rng.getUniform() * width);
         return new this(_x, y - height, _x + width - 1, y - 1, x, y);
       }
       throw new Error("dx or dy must be 1 or -1");
@@ -3290,15 +3314,18 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Room of random size, positioned around center coords
      */;
-    Room.createRandomCenter = function createRandomCenter(cx, cy, options) {
+    Room.createRandomCenter = function createRandomCenter(cx, cy, options, rng) {
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
       var min = options.roomWidth[0];
       var max = options.roomWidth[1];
-      var width = RNG$1.getUniformInt(min, max);
+      var width = rng.getUniformInt(min, max);
       min = options.roomHeight[0];
       max = options.roomHeight[1];
-      var height = RNG$1.getUniformInt(min, max);
-      var x1 = cx - Math.floor(RNG$1.getUniform() * width);
-      var y1 = cy - Math.floor(RNG$1.getUniform() * height);
+      var height = rng.getUniformInt(min, max);
+      var x1 = cx - Math.floor(rng.getUniform() * width);
+      var y1 = cy - Math.floor(rng.getUniform() * height);
       var x2 = x1 + width - 1;
       var y2 = y1 + height - 1;
       return new this(x1, y1, x2, y2);
@@ -3306,41 +3333,44 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Room of random size within a given dimensions
      */;
-    Room.createRandom = function createRandom(availWidth, availHeight, options) {
+    Room.createRandom = function createRandom(availWidth, availHeight, options, rng) {
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
       var min = options.roomWidth[0];
       var max = options.roomWidth[1];
-      var width = RNG$1.getUniformInt(min, max);
+      var width = rng.getUniformInt(min, max);
       min = options.roomHeight[0];
       max = options.roomHeight[1];
-      var height = RNG$1.getUniformInt(min, max);
+      var height = rng.getUniformInt(min, max);
       var left = availWidth - width - 1;
       var top = availHeight - height - 1;
-      var x1 = 1 + Math.floor(RNG$1.getUniform() * left);
-      var y1 = 1 + Math.floor(RNG$1.getUniform() * top);
+      var x1 = 1 + Math.floor(rng.getUniform() * left);
+      var y1 = 1 + Math.floor(rng.getUniform() * top);
       var x2 = x1 + width - 1;
       var y2 = y1 + height - 1;
       return new this(x1, y1, x2, y2);
     };
-    var _proto24 = Room.prototype;
-    _proto24.addDoor = function addDoor(x, y) {
+    var _proto22 = Room.prototype;
+    _proto22.addDoor = function addDoor(x, y) {
       this._doors[x + "," + y] = 1;
       return this;
     }
     /**
      * @param {function}
      */;
-    _proto24.getDoors = function getDoors(cb) {
+    _proto22.getDoors = function getDoors(cb) {
       for (var key in this._doors) {
         var parts = key.split(",");
         cb(parseInt(parts[0]), parseInt(parts[1]));
       }
       return this;
     };
-    _proto24.clearDoors = function clearDoors() {
+    _proto22.clearDoors = function clearDoors() {
       this._doors = {};
       return this;
     };
-    _proto24.addDoors = function addDoors(isWallCallback) {
+    _proto22.addDoors = function addDoors(isWallCallback) {
       var left = this._x1 - 1;
       var right = this._x2 + 1;
       var top = this._y1 - 1;
@@ -3358,10 +3388,10 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       return this;
     };
-    _proto24.debug = function debug() {
+    _proto22.debug = function debug() {
       console.log("room", this._x1, this._y1, this._x2, this._y2);
     };
-    _proto24.isValid = function isValid(isWallCallback, canBeDugCallback) {
+    _proto22.isValid = function isValid(isWallCallback, canBeDugCallback) {
       var left = this._x1 - 1;
       var right = this._x2 + 1;
       var top = this._y1 - 1;
@@ -3384,7 +3414,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * @param {function} digCallback Dig callback with a signature (x, y, value). Values: 0 = empty, 1 = wall, 2 = door. Multiple doors are allowed.
      */;
-    _proto24.create = function create(digCallback) {
+    _proto22.create = function create(digCallback) {
       var left = this._x1 - 1;
       var right = this._x2 + 1;
       var top = this._y1 - 1;
@@ -3403,19 +3433,19 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         }
       }
     };
-    _proto24.getCenter = function getCenter() {
+    _proto22.getCenter = function getCenter() {
       return [Math.round((this._x1 + this._x2) / 2), Math.round((this._y1 + this._y2) / 2)];
     };
-    _proto24.getLeft = function getLeft() {
+    _proto22.getLeft = function getLeft() {
       return this._x1;
     };
-    _proto24.getRight = function getRight() {
+    _proto22.getRight = function getRight() {
       return this._x2;
     };
-    _proto24.getTop = function getTop() {
+    _proto22.getTop = function getTop() {
       return this._y1;
     };
-    _proto24.getBottom = function getBottom() {
+    _proto22.getBottom = function getBottom() {
       return this._y2;
     };
     return Room;
@@ -3429,28 +3459,31 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @param {int} endY
    */
   var Corridor = /*#__PURE__*/function (_Feature2) {
-    _inheritsLoose(Corridor, _Feature2);
     function Corridor(startX, startY, endX, endY) {
-      var _this12;
-      _this12 = _Feature2.call(this) || this;
-      _this12._startX = startX;
-      _this12._startY = startY;
-      _this12._endX = endX;
-      _this12._endY = endY;
-      _this12._endsWithAWall = true;
-      return _this12;
+      var _this10;
+      _this10 = _Feature2.call(this) || this;
+      _this10._startX = startX;
+      _this10._startY = startY;
+      _this10._endX = endX;
+      _this10._endY = endY;
+      _this10._endsWithAWall = true;
+      return _this10;
     }
-    Corridor.createRandomAt = function createRandomAt(x, y, dx, dy, options) {
+    _inheritsLoose(Corridor, _Feature2);
+    Corridor.createRandomAt = function createRandomAt(x, y, dx, dy, options, rng) {
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
       var min = options.corridorLength[0];
       var max = options.corridorLength[1];
-      var length = RNG$1.getUniformInt(min, max);
+      var length = rng.getUniformInt(min, max);
       return new this(x, y, x + dx * length, y + dy * length);
     };
-    var _proto25 = Corridor.prototype;
-    _proto25.debug = function debug() {
+    var _proto23 = Corridor.prototype;
+    _proto23.debug = function debug() {
       console.log("corridor", this._startX, this._startY, this._endX, this._endY);
     };
-    _proto25.isValid = function isValid(isWallCallback, canBeDugCallback) {
+    _proto23.isValid = function isValid(isWallCallback, canBeDugCallback) {
       var sx = this._startX;
       var sy = this._startY;
       var dx = this._endX - sx;
@@ -3518,7 +3551,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * @param {function} digCallback Dig callback with a signature (x, y, value). Values: 0 = empty.
      */;
-    _proto25.create = function create(digCallback) {
+    _proto23.create = function create(digCallback) {
       var sx = this._startX;
       var sy = this._startY;
       var dx = this._endX - sx;
@@ -3537,7 +3570,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       return true;
     };
-    _proto25.createPriorityWalls = function createPriorityWalls(priorityWallCallback) {
+    _proto23.createPriorityWalls = function createPriorityWalls(priorityWallCallback) {
       if (!this._endsWithAWall) {
         return;
       }
@@ -3564,35 +3597,37 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @augments ROT.Map.Dungeon
    */
   var Uniform = /*#__PURE__*/function (_Dungeon) {
-    _inheritsLoose(Uniform, _Dungeon);
-    function Uniform(width, height, options) {
-      var _this13;
-      _this13 = _Dungeon.call(this, width, height) || this;
-      _this13._options = {
+    function Uniform(width, height, options, rng) {
+      var _this11;
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
+      _this11 = _Dungeon.call(this, width, height, rng) || this;
+      _this11._options = {
         roomWidth: [3, 9],
         roomHeight: [3, 5],
         roomDugPercentage: 0.1,
         timeLimit: 1000 /* we stop after this much time has passed (msec) */
       };
-
-      Object.assign(_this13._options, options);
-      _this13._map = [];
-      _this13._dug = 0;
-      _this13._roomAttempts = 20; /* new room is created N-times until is considered as impossible to generate */
-      _this13._corridorAttempts = 20; /* corridors are tried N-times until the level is considered as impossible to connect */
-      _this13._connected = []; /* list of already connected rooms */
-      _this13._unconnected = []; /* list of remaining unconnected rooms */
-      _this13._digCallback = _this13._digCallback.bind(_assertThisInitialized(_this13));
-      _this13._canBeDugCallback = _this13._canBeDugCallback.bind(_assertThisInitialized(_this13));
-      _this13._isWallCallback = _this13._isWallCallback.bind(_assertThisInitialized(_this13));
-      return _this13;
+      Object.assign(_this11._options, options);
+      _this11._map = [];
+      _this11._dug = 0;
+      _this11._roomAttempts = 20; /* new room is created N-times until is considered as impossible to generate */
+      _this11._corridorAttempts = 20; /* corridors are tried N-times until the level is considered as impossible to connect */
+      _this11._connected = []; /* list of already connected rooms */
+      _this11._unconnected = []; /* list of remaining unconnected rooms */
+      _this11._digCallback = _this11._digCallback.bind(_this11);
+      _this11._canBeDugCallback = _this11._canBeDugCallback.bind(_this11);
+      _this11._isWallCallback = _this11._isWallCallback.bind(_this11);
+      return _this11;
     }
     /**
      * Create a map. If the time limit has been hit, returns null.
      * @see ROT.Map#create
      */
-    var _proto26 = Uniform.prototype;
-    _proto26.create = function create(callback) {
+    _inheritsLoose(Uniform, _Dungeon);
+    var _proto24 = Uniform.prototype;
+    _proto24.create = function create(callback) {
       var t1 = Date.now();
       while (1) {
         var t2 = Date.now();
@@ -3623,7 +3658,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Generates a suitable amount of rooms
      */;
-    _proto26._generateRooms = function _generateRooms() {
+    _proto24._generateRooms = function _generateRooms() {
       var w = this._width - 2;
       var h = this._height - 2;
       var room;
@@ -3638,11 +3673,11 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Try to generate one room
      */;
-    _proto26._generateRoom = function _generateRoom() {
+    _proto24._generateRoom = function _generateRoom() {
       var count = 0;
       while (count < this._roomAttempts) {
         count++;
-        var room = Room.createRandom(this._width, this._height, this._options);
+        var room = Room.createRandom(this._width, this._height, this._options, this._rng);
         if (!room.isValid(this._isWallCallback, this._canBeDugCallback)) {
           continue;
         }
@@ -3654,10 +3689,10 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       return null;
     }
     /**
-     * Generates connectors beween rooms
-     * @returns {bool} success Was this attempt successfull?
+     * Generates connectors between rooms
+     * @returns {bool} success Was this attempt successful?
      */;
-    _proto26._generateCorridors = function _generateCorridors() {
+    _proto24._generateCorridors = function _generateCorridors() {
       var cnt = 0;
       while (cnt < this._corridorAttempts) {
         cnt++;
@@ -3669,14 +3704,14 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
           room.clearDoors();
           room.create(this._digCallback);
         }
-        this._unconnected = RNG$1.shuffle(this._rooms.slice());
+        this._unconnected = this._rng.shuffle(this._rooms.slice());
         this._connected = [];
         if (this._unconnected.length) {
           this._connected.push(this._unconnected.pop());
         } /* first one is always connected */
         while (1) {
           /* 1. pick random connected room */
-          var connected = RNG$1.getItem(this._connected);
+          var connected = this._rng.getItem(this._connected);
           if (!connected) {
             break;
           }
@@ -3699,13 +3734,12 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
           } /* done; no rooms remain */
         }
       }
-
       return false;
     };
     /**
      * For a given room, find the closest one from the list
      */
-    _proto26._closestRoom = function _closestRoom(rooms, room) {
+    _proto24._closestRoom = function _closestRoom(rooms, room) {
       var dist = Infinity;
       var center = room.getCenter();
       var result = null;
@@ -3722,7 +3756,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       return result;
     };
-    _proto26._connectRooms = function _connectRooms(room1, room2) {
+    _proto24._connectRooms = function _connectRooms(room1, room2) {
       /*
           room1.debug();
           room2.debug();
@@ -3827,7 +3861,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       return true;
     };
-    _proto26._placeInWall = function _placeInWall(room, dirIndex) {
+    _proto24._placeInWall = function _placeInWall(room, dirIndex) {
       var start = [0, 0];
       var dir = [0, 0];
       var length = 0;
@@ -3876,12 +3910,12 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
           avail.splice(_i3, 1);
         }
       }
-      return avail.length ? RNG$1.getItem(avail) : null;
+      return avail.length ? this._rng.getItem(avail) : null;
     }
     /**
      * Dig a polyline.
      */;
-    _proto26._digLine = function _digLine(points) {
+    _proto24._digLine = function _digLine(points) {
       for (var i = 1; i < points.length; i++) {
         var start = points[i - 1];
         var end = points[i];
@@ -3890,19 +3924,19 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         this._corridors.push(corridor);
       }
     };
-    _proto26._digCallback = function _digCallback(x, y, value) {
+    _proto24._digCallback = function _digCallback(x, y, value) {
       this._map[x][y] = value;
       if (value == 0) {
         this._dug++;
       }
     };
-    _proto26._isWallCallback = function _isWallCallback(x, y) {
+    _proto24._isWallCallback = function _isWallCallback(x, y) {
       if (x < 0 || y < 0 || x >= this._width || y >= this._height) {
         return false;
       }
       return this._map[x][y] == 1;
     };
-    _proto26._canBeDugCallback = function _canBeDugCallback(x, y) {
+    _proto24._canBeDugCallback = function _canBeDugCallback(x, y) {
       if (x < 1 || y < 1 || x + 1 >= this._width || y + 1 >= this._height) {
         return false;
       }
@@ -3921,32 +3955,35 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @param {int} [options.topology] Topology 4 or 6 or 8
    */
   var Cellular = /*#__PURE__*/function (_Map3) {
-    _inheritsLoose(Cellular, _Map3);
-    function Cellular(width, height, options) {
-      var _this14;
+    function Cellular(width, height, options, rng) {
+      var _this12;
       if (options === void 0) {
         options = {};
       }
-      _this14 = _Map3.call(this, width, height) || this;
-      _this14._options = {
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
+      _this12 = _Map3.call(this, width, height, rng) || this;
+      _this12._options = {
         born: [5, 6, 7, 8],
         survive: [4, 5, 6, 7, 8],
         topology: 8
       };
-      _this14.setOptions(options);
-      _this14._dirs = DIRS[_this14._options.topology];
-      _this14._map = _this14._fillMap(0);
-      return _this14;
+      _this12.setOptions(options);
+      _this12._dirs = DIRS[_this12._options.topology];
+      _this12._map = _this12._fillMap(0);
+      return _this12;
     }
     /**
      * Fill the map with random values
      * @param {float} probability Probability for a cell to become alive; 0 = all empty, 1 = all full
      */
-    var _proto27 = Cellular.prototype;
-    _proto27.randomize = function randomize(probability) {
+    _inheritsLoose(Cellular, _Map3);
+    var _proto25 = Cellular.prototype;
+    _proto25.randomize = function randomize(probability) {
       for (var i = 0; i < this._width; i++) {
         for (var j = 0; j < this._height; j++) {
-          this._map[i][j] = RNG$1.getUniform() < probability ? 1 : 0;
+          this._map[i][j] = this._rng.getUniform() < probability ? 1 : 0;
         }
       }
       return this;
@@ -3955,13 +3992,13 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * Change options.
      * @see ROT.Map.Cellular
      */;
-    _proto27.setOptions = function setOptions(options) {
+    _proto25.setOptions = function setOptions(options) {
       Object.assign(this._options, options);
     };
-    _proto27.set = function set(x, y, value) {
+    _proto25.set = function set(x, y, value) {
       this._map[x][y] = value;
     };
-    _proto27.create = function create(callback) {
+    _proto25.create = function create(callback) {
       var newMap = this._fillMap(0);
       var born = this._options.born;
       var survive = this._options.survive;
@@ -3987,7 +4024,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       this._map = newMap;
       callback && this._serviceCallback(callback);
     };
-    _proto27._serviceCallback = function _serviceCallback(callback) {
+    _proto25._serviceCallback = function _serviceCallback(callback) {
       for (var j = 0; j < this._height; j++) {
         var widthStep = 1;
         var widthStart = 0;
@@ -4003,7 +4040,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Get neighbor count at [i,j] in this._map
      */;
-    _proto27._getNeighbors = function _getNeighbors(cx, cy) {
+    _proto25._getNeighbors = function _getNeighbors(cx, cy) {
       var result = 0;
       for (var i = 0; i < this._dirs.length; i++) {
         var dir = this._dirs[i];
@@ -4022,7 +4059,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param {int} value to consider empty space - defaults to 0
      * @param {function} callback to call when a new connection is made
      */;
-    _proto27.connect = function connect(callback, value, connectionCallback) {
+    _proto25.connect = function connect(callback, value, connectionCallback) {
       if (!value) value = 0;
       var allFreeSpace = [];
       var notConnected = {};
@@ -4042,7 +4079,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
           }
         }
       }
-      var start = allFreeSpace[RNG$1.getUniformInt(0, allFreeSpace.length - 1)];
+      var start = allFreeSpace[this._rng.getUniformInt(0, allFreeSpace.length - 1)];
       var key = this._pointKey(start);
       var connected = {};
       connected[key] = start;
@@ -4075,7 +4112,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * Find random points to connect. Search for the closest point in the larger space.
      * This is to minimize the length of the passage while maintaining good performance.
      */;
-    _proto27._getFromTo = function _getFromTo(connected, notConnected) {
+    _proto25._getFromTo = function _getFromTo(connected, notConnected) {
       var from = [0, 0],
         to = [0, 0],
         d;
@@ -4084,11 +4121,11 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       for (var i = 0; i < 5; i++) {
         if (connectedKeys.length < notConnectedKeys.length) {
           var keys = connectedKeys;
-          to = connected[keys[RNG$1.getUniformInt(0, keys.length - 1)]];
+          to = connected[keys[this._rng.getUniformInt(0, keys.length - 1)]];
           from = this._getClosest(to, notConnected);
         } else {
           var _keys = notConnectedKeys;
-          from = notConnected[_keys[RNG$1.getUniformInt(0, _keys.length - 1)]];
+          from = notConnected[_keys[this._rng.getUniformInt(0, _keys.length - 1)]];
           to = this._getClosest(from, connected);
         }
         d = (from[0] - to[0]) * (from[0] - to[0]) + (from[1] - to[1]) * (from[1] - to[1]);
@@ -4099,7 +4136,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       // console.log(">>> connected=" + to + " notConnected=" + from + " dist=" + d);
       return [from, to];
     };
-    _proto27._getClosest = function _getClosest(point, space) {
+    _proto25._getClosest = function _getClosest(point, space) {
       var minPoint = null;
       var minDist = null;
       for (var k in space) {
@@ -4112,7 +4149,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       return minPoint;
     };
-    _proto27._findConnected = function _findConnected(connected, notConnected, stack, keepNotConnected, value) {
+    _proto25._findConnected = function _findConnected(connected, notConnected, stack, keepNotConnected, value) {
       while (stack.length > 0) {
         var p = stack.splice(0, 1)[0];
         var tests = void 0;
@@ -4133,7 +4170,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         }
       }
     };
-    _proto27._tunnelToConnected = function _tunnelToConnected(to, from, connected, notConnected, value, connectionCallback) {
+    _proto25._tunnelToConnected = function _tunnelToConnected(to, from, connected, notConnected, value, connectionCallback) {
       var a, b;
       if (from[0] < to[0]) {
         a = from;
@@ -4172,7 +4209,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         connectionCallback([b[0], a[1]], [b[0], b[1]]);
       }
     };
-    _proto27._tunnelToConnected6 = function _tunnelToConnected6(to, from, connected, notConnected, value, connectionCallback) {
+    _proto25._tunnelToConnected6 = function _tunnelToConnected6(to, from, connected, notConnected, value, connectionCallback) {
       var a, b;
       if (from[0] < to[0]) {
         a = from;
@@ -4214,10 +4251,10 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         connectionCallback(from, to);
       }
     };
-    _proto27._freeSpace = function _freeSpace(x, y, value) {
+    _proto25._freeSpace = function _freeSpace(x, y, value) {
       return x >= 0 && x < this._width && y >= 0 && y < this._height && this._map[x][y] == value;
     };
-    _proto27._pointKey = function _pointKey(p) {
+    _proto25._pointKey = function _pointKey(p) {
       return p[0] + "." + p[1];
     };
     return Cellular;
@@ -4232,36 +4269,39 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * http://roguebasin.com/index.php/Dungeon-Building_Algorithm
    */
   var Digger = /*#__PURE__*/function (_Dungeon2) {
-    _inheritsLoose(Digger, _Dungeon2);
-    function Digger(width, height, options) {
-      var _this15;
+    function Digger(width, height, options, rng) {
+      var _this13;
       if (options === void 0) {
         options = {};
       }
-      _this15 = _Dungeon2.call(this, width, height) || this;
-      _this15._options = Object.assign({
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
+      _this13 = _Dungeon2.call(this, width, height, rng) || this;
+      _this13._options = Object.assign({
         roomWidth: [3, 9],
         roomHeight: [3, 5],
         corridorLength: [3, 10],
         dugPercentage: 0.2,
         timeLimit: 1000 /* we stop after this much time has passed (msec) */
       }, options);
-      _this15._features = {
+      _this13._features = {
         "room": 4,
         "corridor": 4
       };
-      _this15._map = [];
-      _this15._featureAttempts = 20; /* how many times do we try to create a feature on a suitable wall */
-      _this15._walls = {}; /* these are available for digging */
-      _this15._dug = 0;
-      _this15._digCallback = _this15._digCallback.bind(_assertThisInitialized(_this15));
-      _this15._canBeDugCallback = _this15._canBeDugCallback.bind(_assertThisInitialized(_this15));
-      _this15._isWallCallback = _this15._isWallCallback.bind(_assertThisInitialized(_this15));
-      _this15._priorityWallCallback = _this15._priorityWallCallback.bind(_assertThisInitialized(_this15));
-      return _this15;
+      _this13._map = [];
+      _this13._featureAttempts = 20; /* how many times do we try to create a feature on a suitable wall */
+      _this13._walls = {}; /* these are available for digging */
+      _this13._dug = 0;
+      _this13._digCallback = _this13._digCallback.bind(_this13);
+      _this13._canBeDugCallback = _this13._canBeDugCallback.bind(_this13);
+      _this13._isWallCallback = _this13._isWallCallback.bind(_this13);
+      _this13._priorityWallCallback = _this13._priorityWallCallback.bind(_this13);
+      return _this13;
     }
-    var _proto28 = Digger.prototype;
-    _proto28.create = function create(callback) {
+    _inheritsLoose(Digger, _Dungeon2);
+    var _proto26 = Digger.prototype;
+    _proto26.create = function create(callback) {
       this._rooms = [];
       this._corridors = [];
       this._map = this._fillMap(1);
@@ -4296,7 +4336,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
           featureAttempts++;
           if (this._tryFeature(x, y, dir[0], dir[1])) {
             /* feature added */
-            //if (this._rooms.length + this._corridors.length == 2) { this._rooms[0].addDoor(x, y); } /* first room oficially has doors */
+            //if (this._rooms.length + this._corridors.length == 2) { this._rooms[0].addDoor(x, y); } /* first room officially has doors */
             this._removeSurroundingWalls(x, y);
             this._removeSurroundingWalls(x - dir[0], y - dir[1]);
             break;
@@ -4320,7 +4360,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       this._map = [];
       return this;
     };
-    _proto28._digCallback = function _digCallback(x, y, value) {
+    _proto26._digCallback = function _digCallback(x, y, value) {
       if (value == 0 || value == 2) {
         /* empty */
         this._map[x][y] = 0;
@@ -4330,32 +4370,32 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         this._walls[x + "," + y] = 1;
       }
     };
-    _proto28._isWallCallback = function _isWallCallback(x, y) {
+    _proto26._isWallCallback = function _isWallCallback(x, y) {
       if (x < 0 || y < 0 || x >= this._width || y >= this._height) {
         return false;
       }
       return this._map[x][y] == 1;
     };
-    _proto28._canBeDugCallback = function _canBeDugCallback(x, y) {
+    _proto26._canBeDugCallback = function _canBeDugCallback(x, y) {
       if (x < 1 || y < 1 || x + 1 >= this._width || y + 1 >= this._height) {
         return false;
       }
       return this._map[x][y] == 1;
     };
-    _proto28._priorityWallCallback = function _priorityWallCallback(x, y) {
+    _proto26._priorityWallCallback = function _priorityWallCallback(x, y) {
       this._walls[x + "," + y] = 2;
     };
-    _proto28._firstRoom = function _firstRoom() {
+    _proto26._firstRoom = function _firstRoom() {
       var cx = Math.floor(this._width / 2);
       var cy = Math.floor(this._height / 2);
-      var room = Room.createRandomCenter(cx, cy, this._options);
+      var room = Room.createRandomCenter(cx, cy, this._options, this._rng);
       this._rooms.push(room);
       room.create(this._digCallback);
     }
     /**
      * Get a suitable wall
      */;
-    _proto28._findWall = function _findWall() {
+    _proto26._findWall = function _findWall() {
       var prio1 = [];
       var prio2 = [];
       for (var _id2 in this._walls) {
@@ -4370,7 +4410,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       if (!arr.length) {
         return null;
       } /* no walls :/ */
-      var id = RNG$1.getItem(arr.sort()); // sort to make the order deterministic
+      var id = this._rng.getItem(arr.sort()); // sort to make the order deterministic
       delete this._walls[id];
       return id;
     }
@@ -4378,10 +4418,10 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * Tries adding a feature
      * @returns {bool} was this a successful try?
      */;
-    _proto28._tryFeature = function _tryFeature(x, y, dx, dy) {
-      var featureName = RNG$1.getWeightedValue(this._features);
+    _proto26._tryFeature = function _tryFeature(x, y, dx, dy) {
+      var featureName = this._rng.getWeightedValue(this._features);
       var ctor = FEATURES[featureName];
-      var feature = ctor.createRandomAt(x, y, dx, dy, this._options);
+      var feature = ctor.createRandomAt(x, y, dx, dy, this._options, this._rng);
       if (!feature.isValid(this._isWallCallback, this._canBeDugCallback)) {
         //		console.log("not valid");
         //		feature.debug();
@@ -4398,7 +4438,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       return true;
     };
-    _proto28._removeSurroundingWalls = function _removeSurroundingWalls(cx, cy) {
+    _proto26._removeSurroundingWalls = function _removeSurroundingWalls(cx, cy) {
       var deltas = DIRS[4];
       for (var i = 0; i < deltas.length; i++) {
         var delta = deltas[i];
@@ -4413,7 +4453,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Returns vector in "digging" direction, or false, if this does not exist (or is not unique)
      */;
-    _proto28._getDiggingDirection = function _getDiggingDirection(cx, cy) {
+    _proto26._getDiggingDirection = function _getDiggingDirection(cx, cy) {
       if (cx <= 0 || cy <= 0 || cx >= this._width - 1 || cy >= this._height - 1) {
         return null;
       }
@@ -4440,7 +4480,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Find empty spaces surrounding rooms, and apply doors.
      */;
-    _proto28._addDoors = function _addDoors() {
+    _proto26._addDoors = function _addDoors() {
       var data = this._map;
       function isWallCallback(x, y) {
         return data[x][y] == 1;
@@ -4476,12 +4516,15 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * See http://homepages.cwi.nl/~tromp/maze.html for explanation
    */
   var EllerMaze = /*#__PURE__*/function (_Map4) {
-    _inheritsLoose(EllerMaze, _Map4);
-    function EllerMaze() {
-      return _Map4.apply(this, arguments) || this;
+    function EllerMaze(width, height, rng) {
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
+      return _Map4.call(this, width, height, rng) || this;
     }
-    var _proto29 = EllerMaze.prototype;
-    _proto29.create = function create(callback) {
+    _inheritsLoose(EllerMaze, _Map4);
+    var _proto27 = EllerMaze.prototype;
+    _proto27.create = function create(callback) {
       var map = this._fillMap(1);
       var w = Math.ceil((this._width - 2) / 2);
       var rand = 9 / 24;
@@ -4501,12 +4544,12 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
           var y = j;
           map[x][y] = 0;
           /* right connection */
-          if (_i4 != L[_i4 + 1] && RNG$1.getUniform() > rand) {
+          if (_i4 != L[_i4 + 1] && this._rng.getUniform() > rand) {
             addToList(_i4, L, R);
             map[x + 1][y] = 0;
           }
           /* bottom connection */
-          if (_i4 != L[_i4] && RNG$1.getUniform() > rand) {
+          if (_i4 != L[_i4] && this._rng.getUniform() > rand) {
             /* remove connection */
             removeFromList(_i4, L, R);
           } else {
@@ -4522,7 +4565,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         var _y2 = j;
         map[_x2][_y2] = 0;
         /* right connection */
-        if (_i5 != L[_i5 + 1] && (_i5 == L[_i5] || RNG$1.getUniform() > rand)) {
+        if (_i5 != L[_i5 + 1] && (_i5 == L[_i5] || this._rng.getUniform() > rand)) {
           /* dig right also if the cell is separated, so it gets connected to the rest of maze */
           addToList(_i5, L, R);
           map[_x2 + 1][_y2] = 0;
@@ -4543,16 +4586,19 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @augments ROT.Map
    */
   var DividedMaze = /*#__PURE__*/function (_Map5) {
-    _inheritsLoose(DividedMaze, _Map5);
-    function DividedMaze() {
-      var _this16;
-      _this16 = _Map5.apply(this, arguments) || this;
-      _this16._stack = [];
-      _this16._map = [];
-      return _this16;
+    function DividedMaze(width, height, rng) {
+      var _this14;
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
+      _this14 = _Map5.call(this, width, height, rng) || this;
+      _this14._stack = [];
+      _this14._map = [];
+      return _this14;
     }
-    var _proto30 = DividedMaze.prototype;
-    _proto30.create = function create(callback) {
+    _inheritsLoose(DividedMaze, _Map5);
+    var _proto28 = DividedMaze.prototype;
+    _proto28.create = function create(callback) {
       var w = this._width;
       var h = this._height;
       this._map = [];
@@ -4573,13 +4619,13 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       this._map = [];
       return this;
     };
-    _proto30._process = function _process() {
+    _proto28._process = function _process() {
       while (this._stack.length) {
         var room = this._stack.shift(); /* [left, top, right, bottom] */
         this._partitionRoom(room);
       }
     };
-    _proto30._partitionRoom = function _partitionRoom(room) {
+    _proto28._partitionRoom = function _partitionRoom(room) {
       var availX = [];
       var availY = [];
       for (var i = room[0] + 1; i < room[2]; i++) {
@@ -4599,8 +4645,8 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       if (!availX.length || !availY.length) {
         return;
       }
-      var x = RNG$1.getItem(availX);
-      var y = RNG$1.getItem(availY);
+      var x = this._rng.getItem(availX);
+      var y = this._rng.getItem(availY);
       this._map[x][y] = 1;
       var walls = [];
       var w = [];
@@ -4627,13 +4673,13 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         this._map[x][_j4] = 1;
         if (_j4 % 2) w.push([x, _j4]);
       }
-      var solid = RNG$1.getItem(walls);
-      for (var _i10 = 0; _i10 < walls.length; _i10++) {
-        var _w = walls[_i10];
+      var solid = this._rng.getItem(walls);
+      for (var _i0 = 0; _i0 < walls.length; _i0++) {
+        var _w = walls[_i0];
         if (_w == solid) {
           continue;
         }
-        var hole = RNG$1.getItem(_w);
+        var hole = this._rng.getItem(_w);
         this._map[hole[0]][hole[1]] = 0;
       }
       this._stack.push([room[0], room[1], x - 1, y - 1]); /* left top */
@@ -4648,19 +4694,22 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * See http://roguebasin.com/index.php/Simple_maze for explanation
    */
   var IceyMaze = /*#__PURE__*/function (_Map6) {
-    _inheritsLoose(IceyMaze, _Map6);
-    function IceyMaze(width, height, regularity) {
-      var _this17;
+    function IceyMaze(width, height, regularity, rng) {
+      var _this15;
       if (regularity === void 0) {
         regularity = 0;
       }
-      _this17 = _Map6.call(this, width, height) || this;
-      _this17._regularity = regularity;
-      _this17._map = [];
-      return _this17;
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
+      _this15 = _Map6.call(this, width, height, rng) || this;
+      _this15._regularity = regularity;
+      _this15._map = [];
+      return _this15;
     }
-    var _proto31 = IceyMaze.prototype;
-    _proto31.create = function create(callback) {
+    _inheritsLoose(IceyMaze, _Map6);
+    var _proto29 = IceyMaze.prototype;
+    _proto29.create = function create(callback) {
       var width = this._width;
       var height = this._height;
       var map = this._fillMap(1);
@@ -4674,15 +4723,15 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       var blocked = false;
       var dirs = [[0, 0], [0, 0], [0, 0], [0, 0]];
       do {
-        cx = 1 + 2 * Math.floor(RNG$1.getUniform() * (width - 1) / 2);
-        cy = 1 + 2 * Math.floor(RNG$1.getUniform() * (height - 1) / 2);
+        cx = 1 + 2 * Math.floor(this._rng.getUniform() * (width - 1) / 2);
+        cy = 1 + 2 * Math.floor(this._rng.getUniform() * (height - 1) / 2);
         if (!done) {
           map[cx][cy] = 0;
         }
         if (!map[cx][cy]) {
           this._randomize(dirs);
           do {
-            if (Math.floor(RNG$1.getUniform() * (this._regularity + 1)) == 0) {
+            if (Math.floor(this._rng.getUniform() * (this._regularity + 1)) == 0) {
               this._randomize(dirs);
             }
             blocked = true;
@@ -4702,20 +4751,20 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
           } while (!blocked);
         }
       } while (done + 1 < width * height / 4);
-      for (var _i11 = 0; _i11 < this._width; _i11++) {
+      for (var _i1 = 0; _i1 < this._width; _i1++) {
         for (var j = 0; j < this._height; j++) {
-          callback(_i11, j, map[_i11][j]);
+          callback(_i1, j, map[_i1][j]);
         }
       }
       this._map = [];
       return this;
     };
-    _proto31._randomize = function _randomize(dirs) {
+    _proto29._randomize = function _randomize(dirs) {
       for (var i = 0; i < 4; i++) {
         dirs[i][0] = 0;
         dirs[i][1] = 0;
       }
-      switch (Math.floor(RNG$1.getUniform() * 4)) {
+      switch (Math.floor(this._rng.getUniform() * 4)) {
         case 0:
           dirs[0][0] = -1;
           dirs[1][0] = 1;
@@ -4742,7 +4791,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
           break;
       }
     };
-    _proto31._isFree = function _isFree(map, x, y, width, height) {
+    _proto29._isFree = function _isFree(map, x, y, width, height) {
       if (x < 1 || y < 1 || x >= width || y >= height) {
         return false;
       }
@@ -4751,17 +4800,19 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     return IceyMaze;
   }(Map);
   /**
-   * Dungeon generator which uses the "orginal" Rogue dungeon generation algorithm. See https://github.com/Davidslv/rogue-like/blob/master/docs/references/Mark_Damon_Hughes/07_Roguelike_Dungeon_Generation.md
+   * Dungeon generator which uses the "original" Rogue dungeon generation algorithm. See https://github.com/Davidslv/rogue-like/blob/master/docs/references/Mark_Damon_Hughes/07_Roguelike_Dungeon_Generation.md
    * @author hyakugei
    */
   var Rogue = /*#__PURE__*/function (_Map7) {
-    _inheritsLoose(Rogue, _Map7);
-    function Rogue(width, height, options) {
-      var _this18;
-      _this18 = _Map7.call(this, width, height) || this;
-      _this18.map = [];
-      _this18.rooms = [];
-      _this18.connectedCells = [];
+    function Rogue(width, height, options, rng) {
+      var _this16;
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
+      _this16 = _Map7.call(this, width, height, rng) || this;
+      _this16.map = [];
+      _this16.rooms = [];
+      _this16.connectedCells = [];
       options = Object.assign({
         cellWidth: 3,
         cellHeight: 3 //     ie. as an array with min-max values for each direction....
@@ -4771,16 +4822,17 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       and the cell sizes.
       */
       if (!options.hasOwnProperty("roomWidth")) {
-        options["roomWidth"] = _this18._calculateRoomSize(_this18._width, options["cellWidth"]);
+        options["roomWidth"] = _this16._calculateRoomSize(_this16._width, options["cellWidth"]);
       }
       if (!options.hasOwnProperty("roomHeight")) {
-        options["roomHeight"] = _this18._calculateRoomSize(_this18._height, options["cellHeight"]);
+        options["roomHeight"] = _this16._calculateRoomSize(_this16._height, options["cellHeight"]);
       }
-      _this18._options = options;
-      return _this18;
+      _this16._options = options;
+      return _this16;
     }
-    var _proto32 = Rogue.prototype;
-    _proto32.create = function create(callback) {
+    _inheritsLoose(Rogue, _Map7);
+    var _proto30 = Rogue.prototype;
+    _proto30.create = function create(callback) {
       this.map = this._fillMap(1);
       this.rooms = [];
       this.connectedCells = [];
@@ -4799,7 +4851,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       return this;
     };
-    _proto32._calculateRoomSize = function _calculateRoomSize(size, cell) {
+    _proto30._calculateRoomSize = function _calculateRoomSize(size, cell) {
       var max = Math.floor(size / cell * 0.8);
       var min = Math.floor(size / cell * 0.25);
       if (min < 2) {
@@ -4810,7 +4862,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       return [min, max];
     };
-    _proto32._initRooms = function _initRooms() {
+    _proto30._initRooms = function _initRooms() {
       // create rooms array. This is the "grid" list from the algo.
       for (var i = 0; i < this._options.cellWidth; i++) {
         this.rooms.push([]);
@@ -4827,10 +4879,10 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         }
       }
     };
-    _proto32._connectRooms = function _connectRooms() {
+    _proto30._connectRooms = function _connectRooms() {
       //pick random starting grid
-      var cgx = RNG$1.getUniformInt(0, this._options.cellWidth - 1);
-      var cgy = RNG$1.getUniformInt(0, this._options.cellHeight - 1);
+      var cgx = this._rng.getUniformInt(0, this._options.cellWidth - 1);
+      var cgy = this._rng.getUniformInt(0, this._options.cellHeight - 1);
       var idx;
       var ncgx;
       var ncgy;
@@ -4842,7 +4894,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       do {
         //dirToCheck = [0, 1, 2, 3, 4, 5, 6, 7];
         dirToCheck = [0, 2, 4, 6];
-        dirToCheck = RNG$1.shuffle(dirToCheck);
+        dirToCheck = this._rng.shuffle(dirToCheck);
         do {
           found = false;
           idx = dirToCheck.pop();
@@ -4872,12 +4924,12 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         } while (dirToCheck.length > 0 && found == false);
       } while (dirToCheck.length > 0);
     };
-    _proto32._connectUnconnectedRooms = function _connectUnconnectedRooms() {
+    _proto30._connectUnconnectedRooms = function _connectUnconnectedRooms() {
       //While there are unconnected rooms, try to connect them to a random connected neighbor
       //(if a room has no connected neighbors yet, just keep cycling, you'll fill out to it eventually).
       var cw = this._options.cellWidth;
       var ch = this._options.cellHeight;
-      this.connectedCells = RNG$1.shuffle(this.connectedCells);
+      this.connectedCells = this._rng.shuffle(this.connectedCells);
       var room;
       var otherRoom;
       var validRoom;
@@ -4886,7 +4938,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
           room = this.rooms[i][j];
           if (room["connections"].length == 0) {
             var directions = [0, 2, 4, 6];
-            directions = RNG$1.shuffle(directions);
+            directions = this._rng.shuffle(directions);
             validRoom = false;
             do {
               var dirIdx = directions.pop();
@@ -4919,10 +4971,10 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         }
       }
     };
-    _proto32._createRandomRoomConnections = function _createRandomRoomConnections() {
+    _proto30._createRandomRoomConnections = function _createRandomRoomConnections() {
       // Empty for now.
     };
-    _proto32._createRooms = function _createRooms() {
+    _proto30._createRooms = function _createRooms() {
       var w = this._width;
       var h = this._height;
       var cw = this._options.cellWidth;
@@ -4946,8 +4998,8 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
           if (sy == 0) {
             sy = 1;
           }
-          roomw = RNG$1.getUniformInt(roomWidth[0], roomWidth[1]);
-          roomh = RNG$1.getUniformInt(roomHeight[0], roomHeight[1]);
+          roomw = this._rng.getUniformInt(roomWidth[0], roomWidth[1]);
+          roomh = this._rng.getUniformInt(roomHeight[0], roomHeight[1]);
           if (j > 0) {
             otherRoom = this.rooms[i][j - 1];
             while (sy - (otherRoom["y"] + otherRoom["height"]) < 3) {
@@ -4960,8 +5012,8 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
               sx++;
             }
           }
-          var sxOffset = Math.round(RNG$1.getUniformInt(0, cwp - roomw) / 2);
-          var syOffset = Math.round(RNG$1.getUniformInt(0, chp - roomh) / 2);
+          var sxOffset = Math.round(this._rng.getUniformInt(0, cwp - roomw) / 2);
+          var syOffset = Math.round(this._rng.getUniformInt(0, chp - roomh) / 2);
           while (sx + sxOffset + roomw >= w) {
             if (sxOffset) {
               sxOffset--;
@@ -4990,12 +5042,12 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         }
       }
     };
-    _proto32._getWallPosition = function _getWallPosition(aRoom, aDirection) {
+    _proto30._getWallPosition = function _getWallPosition(aRoom, aDirection) {
       var rx;
       var ry;
       var door;
       if (aDirection == 1 || aDirection == 3) {
-        rx = RNG$1.getUniformInt(aRoom["x"] + 1, aRoom["x"] + aRoom["width"] - 2);
+        rx = this._rng.getUniformInt(aRoom["x"] + 1, aRoom["x"] + aRoom["width"] - 2);
         if (aDirection == 1) {
           ry = aRoom["y"] - 2;
           door = ry + 1;
@@ -5005,7 +5057,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         }
         this.map[rx][door] = 0; // i'm not setting a specific 'door' tile value right now, just empty space.
       } else {
-        ry = RNG$1.getUniformInt(aRoom["y"] + 1, aRoom["y"] + aRoom["height"] - 2);
+        ry = this._rng.getUniformInt(aRoom["y"] + 1, aRoom["y"] + aRoom["height"] - 2);
         if (aDirection == 2) {
           rx = aRoom["x"] + aRoom["width"] + 1;
           door = rx - 1;
@@ -5015,10 +5067,9 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         }
         this.map[door][ry] = 0; // i'm not setting a specific 'door' tile value right now, just empty space.
       }
-
       return [rx, ry];
     };
-    _proto32._drawCorridor = function _drawCorridor(startPosition, endPosition) {
+    _proto30._drawCorridor = function _drawCorridor(startPosition, endPosition) {
       var xOffset = endPosition[0] - startPosition[0];
       var yOffset = endPosition[1] - startPosition[1];
       var xpos = startPosition[0];
@@ -5030,7 +5081,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       var moves = []; // a list of 2 element arrays
       var xAbs = Math.abs(xOffset);
       var yAbs = Math.abs(yOffset);
-      var percent = RNG$1.getUniform(); // used to split the move at different places along the long axis
+      var percent = this._rng.getUniform(); // used to split the move at different places along the long axis
       var firstHalf = percent;
       var secondHalf = 1 - percent;
       xDir = xOffset > 0 ? 2 : 6;
@@ -5065,7 +5116,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         }
       }
     };
-    _proto32._createCorridors = function _createCorridors() {
+    _proto30._createCorridors = function _createCorridors() {
       // Draw Corridors between connected rooms
       var cw = this._options.cellWidth;
       var ch = this._options.cellHeight;
@@ -5128,32 +5179,36 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * Better rank ordering method by Stefan Gustavson in 2012.
    */
   var Simplex = /*#__PURE__*/function (_Noise) {
-    _inheritsLoose(Simplex, _Noise);
     /**
      * @param gradients Random gradients
+     * @param rng Random source for the permutation table; defaults to the global ROT.RNG
      */
-    function Simplex(gradients) {
-      var _this19;
+    function Simplex(gradients, rng) {
+      var _this17;
       if (gradients === void 0) {
         gradients = 256;
       }
-      _this19 = _Noise.call(this) || this;
-      _this19._gradients = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+      if (rng === void 0) {
+        rng = RNGGlobal;
+      }
+      _this17 = _Noise.call(this) || this;
+      _this17._gradients = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
       var permutations = [];
       for (var i = 0; i < gradients; i++) {
         permutations.push(i);
       }
-      permutations = RNG$1.shuffle(permutations);
-      _this19._perms = [];
-      _this19._indexes = [];
-      for (var _i12 = 0; _i12 < 2 * gradients; _i12++) {
-        _this19._perms.push(permutations[_i12 % gradients]);
-        _this19._indexes.push(_this19._perms[_i12] % _this19._gradients.length);
+      permutations = rng.shuffle(permutations);
+      _this17._perms = [];
+      _this17._indexes = [];
+      for (var _i10 = 0; _i10 < 2 * gradients; _i10++) {
+        _this17._perms.push(permutations[_i10 % gradients]);
+        _this17._indexes.push(_this17._perms[_i10] % _this17._gradients.length);
       }
-      return _this19;
+      return _this17;
     }
-    var _proto33 = Simplex.prototype;
-    _proto33.get = function get(xin, yin) {
+    _inheritsLoose(Simplex, _Noise);
+    var _proto31 = Simplex.prototype;
+    _proto31.get = function get(xin, yin) {
       var perms = this._perms;
       var indexes = this._indexes;
       var count = perms.length / 2;
@@ -5248,8 +5303,8 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         this._dirs = [this._dirs[0], this._dirs[2], this._dirs[4], this._dirs[6], this._dirs[1], this._dirs[3], this._dirs[5], this._dirs[7]];
       }
     }
-    var _proto34 = Path.prototype;
-    _proto34._getNeighbors = function _getNeighbors(cx, cy) {
+    var _proto32 = Path.prototype;
+    _proto32._getNeighbors = function _getNeighbors(cx, cy) {
       var result = [];
       for (var i = 0; i < this._dirs.length; i++) {
         var dir = this._dirs[i];
@@ -5270,21 +5325,21 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @see ROT.Path
    */
   var Dijkstra = /*#__PURE__*/function (_Path) {
-    _inheritsLoose(Dijkstra, _Path);
     function Dijkstra(toX, toY, passableCallback, options) {
-      var _this20;
-      _this20 = _Path.call(this, toX, toY, passableCallback, options) || this;
-      _this20._computed = {};
-      _this20._todo = [];
-      _this20._add(toX, toY, null);
-      return _this20;
+      var _this18;
+      _this18 = _Path.call(this, toX, toY, passableCallback, options) || this;
+      _this18._computed = {};
+      _this18._todo = [];
+      _this18._add(toX, toY, null);
+      return _this18;
     }
     /**
      * Compute a path from a given point
      * @see ROT.Path#compute
      */
-    var _proto35 = Dijkstra.prototype;
-    _proto35.compute = function compute(fromX, fromY, callback) {
+    _inheritsLoose(Dijkstra, _Path);
+    var _proto33 = Dijkstra.prototype;
+    _proto33.compute = function compute(fromX, fromY, callback) {
       var key = fromX + "," + fromY;
       if (!(key in this._computed)) {
         this._compute(fromX, fromY);
@@ -5301,7 +5356,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Compute a non-cached value
      */;
-    _proto35._compute = function _compute(fromX, fromY) {
+    _proto33._compute = function _compute(fromX, fromY) {
       while (this._todo.length) {
         var item = this._todo.shift();
         if (item.x == fromX && item.y == fromY) {
@@ -5320,7 +5375,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         }
       }
     };
-    _proto35._add = function _add(x, y, prev) {
+    _proto33._add = function _add(x, y, prev) {
       var obj = {
         x: x,
         y: y,
@@ -5337,23 +5392,23 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
    * @see ROT.Path
    */
   var AStar = /*#__PURE__*/function (_Path2) {
-    _inheritsLoose(AStar, _Path2);
     function AStar(toX, toY, passableCallback, options) {
-      var _this21;
+      var _this19;
       if (options === void 0) {
         options = {};
       }
-      _this21 = _Path2.call(this, toX, toY, passableCallback, options) || this;
-      _this21._todo = [];
-      _this21._done = {};
-      return _this21;
+      _this19 = _Path2.call(this, toX, toY, passableCallback, options) || this;
+      _this19._todo = [];
+      _this19._done = {};
+      return _this19;
     }
     /**
      * Compute a path from a given point
      * @see ROT.Path#compute
      */
-    var _proto36 = AStar.prototype;
-    _proto36.compute = function compute(fromX, fromY, callback) {
+    _inheritsLoose(AStar, _Path2);
+    var _proto34 = AStar.prototype;
+    _proto34.compute = function compute(fromX, fromY, callback) {
       this._todo = [];
       this._done = {};
       this._fromX = fromX;
@@ -5390,7 +5445,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
         item = item.prev;
       }
     };
-    _proto36._add = function _add(x, y, prev) {
+    _proto34._add = function _add(x, y, prev) {
       var h = this._distance(x, y);
       var obj = {
         x: x,
@@ -5411,7 +5466,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
       }
       this._todo.push(obj);
     };
-    _proto36._distance = function _distance(x, y) {
+    _proto34._distance = function _distance(x, y) {
       switch (this._options.topology) {
         case 4:
           return Math.abs(x - this._fromX) + Math.abs(y - this._fromY);
@@ -5442,21 +5497,21 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Start the main loop. When this call returns, the loop is locked.
      */
-    var _proto37 = Engine.prototype;
-    _proto37.start = function start() {
+    var _proto35 = Engine.prototype;
+    _proto35.start = function start() {
       return this.unlock();
     }
     /**
      * Interrupt the engine by an asynchronous action
      */;
-    _proto37.lock = function lock() {
+    _proto35.lock = function lock() {
       this._lock++;
       return this;
     }
     /**
      * Resume execution (paused by a previous lock)
      */;
-    _proto37.unlock = function unlock() {
+    _proto35.unlock = function unlock() {
       if (!this._lock) {
         throw new Error("Cannot unlock unlocked engine");
       }
@@ -5500,8 +5555,8 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Adjust options at runtime
      */
-    var _proto38 = Lighting.prototype;
-    _proto38.setOptions = function setOptions(options) {
+    var _proto36 = Lighting.prototype;
+    _proto36.setOptions = function setOptions(options) {
       Object.assign(this._options, options);
       if (options && options.range) {
         this.reset();
@@ -5511,7 +5566,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Set the used Field-Of-View algo
      */;
-    _proto38.setFOV = function setFOV(fov) {
+    _proto36.setFOV = function setFOV(fov) {
       this._fov = fov;
       this._fovCache = {};
       return this;
@@ -5519,7 +5574,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Set (or remove) a light source
      */;
-    _proto38.setLight = function setLight(x, y, color$1) {
+    _proto36.setLight = function setLight(x, y, color$1) {
       var key = x + "," + y;
       if (color$1) {
         this._lights[key] = typeof color$1 == "string" ? fromString(color$1) : color$1;
@@ -5531,13 +5586,13 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Remove all light sources
      */;
-    _proto38.clearLights = function clearLights() {
+    _proto36.clearLights = function clearLights() {
       this._lights = {};
     }
     /**
      * Reset the pre-computed topology values. Call whenever the underlying map changes its light-passability.
      */;
-    _proto38.reset = function reset() {
+    _proto36.reset = function reset() {
       this._reflectivityCache = {};
       this._fovCache = {};
       return this;
@@ -5545,7 +5600,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Compute the lighting
      */;
-    _proto38.compute = function compute(lightingCallback) {
+    _proto36.compute = function compute(lightingCallback) {
       var doneCells = {};
       var emittingCells = {};
       var litCells = {};
@@ -5578,7 +5633,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
      * @param litCells Add projected light to these
      * @param doneCells These already emitted, forbid them from further calculations
      */;
-    _proto38._emitLight = function _emitLight(emittingCells, litCells, doneCells) {
+    _proto36._emitLight = function _emitLight(emittingCells, litCells, doneCells) {
       for (var key in emittingCells) {
         var parts = key.split(",");
         var x = parseInt(parts[0]);
@@ -5591,7 +5646,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Prepare a list of emitters for next pass
      */;
-    _proto38._computeEmitters = function _computeEmitters(litCells, doneCells) {
+    _proto36._computeEmitters = function _computeEmitters(litCells, doneCells) {
       var result = {};
       for (var key in litCells) {
         if (key in doneCells) {
@@ -5628,7 +5683,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
     /**
      * Compute one iteration from one cell
      */;
-    _proto38._emitLightFromCell = function _emitLightFromCell(x, y, color, litCells) {
+    _proto36._emitLightFromCell = function _emitLightFromCell(x, y, color, litCells) {
       var key = x + "," + y;
       var fov;
       if (key in this._fovCache) {
@@ -5651,13 +5706,12 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
           result[i] += Math.round(color[i] * formFactor);
         } /* add light color */
       }
-
       return this;
     }
     /**
      * Compute FOV ("form factor") for a potential light source at [x,y]
      */;
-    _proto38._updateFOV = function _updateFOV(x, y) {
+    _proto36._updateFOV = function _updateFOV(x, y) {
       var key1 = x + "," + y;
       var cache = {};
       this._fovCache[key1] = cache;
@@ -5691,7 +5745,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Objec
   exports.Map = index$2;
   exports.Noise = index$1;
   exports.Path = index;
-  exports.RNG = RNG$1;
+  exports.RNG = RNGGlobal;
   exports.Scheduler = index$4;
   exports.StringGenerator = StringGenerator;
   exports.Text = Text;

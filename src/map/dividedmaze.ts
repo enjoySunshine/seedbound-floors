@@ -1,5 +1,6 @@
 import Map, { CreateCallback } from "./map.js";
-import RNG from "../rng.js";
+import type { RNG } from "../rng.js";
+import RNGGlobal from "../rng.js";
 
 type Room = [number, number, number, number];
 type Point = [number, number];
@@ -11,6 +12,10 @@ type Point = [number, number];
 export default class DividedMaze extends Map {
 	_stack: Room[] = [];
 	_map: number[][] = [];
+
+	constructor(width: number, height: number, rng: RNG = RNGGlobal) {
+		super(width, height, rng);
+	}
 
 	create(callback: CreateCallback ) {
 		let w = this._width;
@@ -65,8 +70,8 @@ export default class DividedMaze extends Map {
 
 		if (!availX.length || !availY.length) { return; }
 
-		let x = RNG.getItem(availX) as number;
-		let y = RNG.getItem(availY) as number;
+		let x = this._rng.getItem(availX) as number;
+		let y = this._rng.getItem(availY) as number;
 		
 		this._map[x][y] = 1;
 		
@@ -96,12 +101,12 @@ export default class DividedMaze extends Map {
 			if (j % 2) w.push([x, j]); 
 		}
 			
-		let solid = RNG.getItem(walls);
+		let solid = this._rng.getItem(walls);
 		for (let i=0;i<walls.length;i++) {
 			let w = walls[i];
 			if (w == solid) { continue; }
-			
-			let hole = RNG.getItem(w) as Point;
+
+			let hole = this._rng.getItem(w) as Point;
 			this._map[hole[0]][hole[1]] = 0;
 		}
 
